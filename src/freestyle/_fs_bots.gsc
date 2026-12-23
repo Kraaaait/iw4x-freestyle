@@ -30,8 +30,6 @@ init()
 	level.fsBotAnims["down"] = "pb_stand_death_neckdeath";
 	level.fsBots = [];
 
-	precacheHeadIcon("waypoint_defend");
-	precacheShader("waypoint_defend");
 	precacheModel("tag_origin");
 	precacheModel("com_plasticcase_friendly");
 	precacheMpAnim(level.fsBotAnims["idle"]);
@@ -171,8 +169,6 @@ remove(bot)
 			bot.box delete();
 		bot.target delete();
 		bot.body delete();
-		if(isDefined(bot.icon))
-			bot.icon destroy();
 	}
 
 	// The shotgun comes and goes with the bot.
@@ -230,8 +226,6 @@ build(bot)
 	bot.target hide();
 
 	bot standUp();
-	if(bot.jump)
-		bot showIcon();
 	bot thread watchDamage();
 }
 
@@ -252,20 +246,6 @@ standUp()
 	self.target.health = 999999;
 	self.target setCanDamage(true);
 	self.health = level.fsBotHealth;
-}
-
-// Over its head, so that it isn't taken for an enemy.
-showIcon()
-{
-	icon = newHudElem();
-	icon.x = self.origin[0];
-	icon.y = self.origin[1];
-	icon.z = self.origin[2] + 85;
-	icon.alpha = 0.85;
-	icon.archived = false;
-	icon setShader("waypoint_defend", 10, 10);
-	icon setWaypoint(true, true, false);
-	self.icon = icon;
 }
 
 // All pellets of a shot come in the same frame, but only the first one gets
@@ -296,12 +276,21 @@ watchDamage()
 	}
 }
 
-// A shotgun jump: what each pellet does to who shoots a teammate.
+// A shotgun jump: what each pellet does to who shoots a teammate. The target is
+// wider than a body, so from further away more pellets hit it than would hit a
+// player. No more than those count: all 8 up close, one less every 50 units, never under 4.
+// The numbers are from the pushes of real bots in demos.
 pushBack(damage, total, dir, point, means)
 {
 	pellets = int(total / damage + 0.5);
 	if(pellets < 1)
 		pellets = 1;
+
+	fits = int(8.5 - (distance(self getEye(), point) - 50) / 50);
+	if(fits < 4)
+		fits = 4;
+	if(pellets > fits)
+		pellets = fits;
 
 	weapon = self getCurrentWeapon();
 	for(i = 0; i < pellets && isAlive(self); i++)
@@ -452,12 +441,6 @@ stand()
 	// A test client walks around and shoots without these.
 	self botStop();
 	self botAngles(0, data.yaw, 0);
-
-	if(data.jump)
-	{
-		self.headicon = "waypoint_defend";
-		self.headiconteam = "none";
-	}
 
 	// Back to its place when something pushed it.
 	for(;;)
