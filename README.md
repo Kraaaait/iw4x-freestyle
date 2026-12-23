@@ -9,7 +9,7 @@ A movement mod for Modern Warfare 2 on [IW4x](https://github.com/iw4x/iw4x-clien
 - **Route map.** All routes on a map of the level, in three lists: Official, Server and Mine. Hover a number to watch a flyover of the route, click it to race.
 - **Author times.** Every route keeps the time of its first recording as a time to beat. A finish counts when you stay up on it.
 - **Flow score.** Strafes, bounces, RPG jumps, shotgun jumps and knife lunges add points. Linking different moves raises the multiplier.
-- **Bots.** Place enemy bots to lunge at, and shotgun jump bots that push you when you shoot them.
+- **Bots.** Place enemy bots to lunge at, and shotgun jump bots that push you when you shoot them. They take no player slots, except on maps without care packages.
 - **Keys and speed** on screen.
 - Bounces and rocket jumps are on, falls don't hurt, ammo doesn't run out, and you spawn as soon as you pick a team.
 
@@ -42,7 +42,7 @@ On the route map, 1, 2 and 3 switch lists and 0 deletes a route (you can delete 
 | `fs_bounces` | `1` | Turns bounces on (`bg_bounces`); `0` leaves them alone |
 | `fs_rocketjump` | `1` | Turns rocket jumps on (`bg_rocketJump`); `0` leaves them alone |
 | `fs_record` | `2` | Who can record routes: `0` nobody, `1` the host, `2` everyone |
-| `fs_bots_max` | `10` | How many bots a map can have; each takes a player slot |
+| `fs_bots_max` | `10` | How many bots a map can have |
 
 ## Route files
 

@@ -943,15 +943,10 @@ addRouteBots(route)
 	{
 		spot = route.bots[i];
 
-		// It may not be in the list of players yet.
-		if(isDefined(spot.bot) && isDefined(spot.bot.fsBot))
-			continue;
-
 		there = false;
-		bots = freestyle\_fs_bots::getBots();
-		for(j = 0; j < bots.size; j++)
+		for(j = 0; j < level.fsBots.size; j++)
 		{
-			if(distance(bots[j].fsBot.origin, spot.origin) < 8 && bots[j].fsBot.jump == spot.jump)
+			if(distance(level.fsBots[j].origin, spot.origin) < 8 && level.fsBots[j].jump == spot.jump)
 				there = true;
 		}
 		if(there)
@@ -960,10 +955,9 @@ addRouteBots(route)
 		bot = self freestyle\_fs_bots::add(spot.origin, spot.yaw, spot.jump);
 		if(!isDefined(bot))
 			return;
-		bot.fsBot.route = route;
+		bot.route = route;
 		// Not one of the player's own.
-		bot.fsBot.guid = "route";
-		spot.bot = bot;
+		bot.guid = "route";
 	}
 }
 
@@ -982,11 +976,11 @@ cleanUp()
 		freestyle\_fs_path::remove(level.fsRoutes[i]);
 	}
 
-	bots = freestyle\_fs_bots::getBots();
+	bots = level.fsBots;
 	for(i = 0; i < bots.size; i++)
 	{
-		if(isDefined(bots[i].fsBot.route) && !inUse(bots[i].fsBot.route))
-			kick(bots[i] getEntityNumber());
+		if(isDefined(bots[i].route) && !inUse(bots[i].route))
+			freestyle\_fs_bots::remove(bots[i]);
 	}
 }
 
@@ -1156,19 +1150,19 @@ save()
 	route.times[0] = newTime(ms, route.guid, route.author);
 
 	route.bots = [];
-	bots = freestyle\_fs_bots::getBots();
+	bots = level.fsBots;
 	for(i = 0; i < bots.size && route.bots.size < level.fsMaxBots; i++)
 	{
-		if(bots[i].fsBot.guid == route.guid)
+		if(bots[i].guid == route.guid)
 		{
 			// They are the route's from now on, and leave with its last player.
-			bots[i].fsBot.route = route;
-			bots[i].fsBot.guid = "route";
+			bots[i].route = route;
+			bots[i].guid = "route";
 
 			bot = spawnStruct();
-			bot.origin = bots[i].fsBot.origin;
-			bot.yaw = bots[i].fsBot.yaw;
-			bot.jump = bots[i].fsBot.jump;
+			bot.origin = bots[i].origin;
+			bot.yaw = bots[i].yaw;
+			bot.jump = bots[i].jump;
 			route.bots[route.bots.size] = bot;
 		}
 	}
