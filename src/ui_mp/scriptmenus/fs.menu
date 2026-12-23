@@ -3,7 +3,7 @@
 	menuDef
 	{
 		name "fs"
-		rect 6 162 250 228 1 1
+		rect 6 154 250 244 1 1
 		style 1
 		focuscolor 1 1 1 1
 		popup
@@ -72,7 +72,7 @@
 		}
 		itemDef
 		{
-			rect -4 -4 250 228 0 0
+			rect -4 -4 250 244 0 0
 			type 1
 			visible 1
 			action
@@ -81,7 +81,7 @@
 		}
 		itemDef
 		{
-			rect -2 -2 254 232 1 1
+			rect -2 -2 254 248 1 1
 			style 3
 			decoration
 			border 1
@@ -93,7 +93,7 @@
 		}
 		itemDef
 		{
-			rect 0 0 250 228 1 1
+			rect 0 0 250 244 1 1
 			style 3
 			decoration
 			visible 1
@@ -132,7 +132,7 @@
 			textscale 0.375
 			textstyle 3
 			textfont 1
-			exp text ( "Best: " + dvarString( "ui_fs_best" ) )
+			exp text ( "Author time: " + dvarString( "ui_fs_author" ) )
 		}
 		itemDef
 		{
@@ -143,18 +143,18 @@
 			textscale 0.375
 			textstyle 3
 			textfont 1
-			exp text ( "Yours: " + dvarString( "ui_fs_mine" ) )
+			exp text ( "Best: " + dvarString( "ui_fs_best" ) )
 		}
 		itemDef
 		{
-			rect 16 92 0 0 0 0
+			rect 16 84 0 0 0 0
 			decoration
 			visible 1
 			textaligny 8
 			textscale 0.375
 			textstyle 3
 			textfont 1
-			text "M. Pick a route on the map"
+			exp text ( "Yours: " + dvarString( "ui_fs_mine" ) )
 		}
 		itemDef
 		{
@@ -165,7 +165,7 @@
 			textscale 0.375
 			textstyle 3
 			textfont 1
-			text "1. Race this route"
+			text "M. Pick a route on the map"
 		}
 		itemDef
 		{
@@ -176,7 +176,7 @@
 			textscale 0.375
 			textstyle 3
 			textfont 1
-			text "2. Record a route from here"
+			text "1. Race this route"
 		}
 		itemDef
 		{
@@ -187,7 +187,7 @@
 			textscale 0.375
 			textstyle 3
 			textfont 1
-			text "3. Set practice spot here"
+			text "2. Record a route from here"
 		}
 		itemDef
 		{
@@ -198,7 +198,7 @@
 			textscale 0.375
 			textstyle 3
 			textfont 1
-			text "4. Leave the route"
+			text "3. Set practice spot here"
 		}
 		itemDef
 		{
@@ -209,7 +209,7 @@
 			textscale 0.375
 			textstyle 3
 			textfont 1
-			text "5. Bots"
+			text "4. Leave the route"
 		}
 		itemDef
 		{
@@ -220,11 +220,22 @@
 			textscale 0.375
 			textstyle 3
 			textfont 1
-			text "O. Options"
+			text "5. Bots"
 		}
 		itemDef
 		{
 			rect 16 204 0 0 0 0
+			decoration
+			visible 1
+			textaligny 8
+			textscale 0.375
+			textstyle 3
+			textfont 1
+			text "O. Options"
+		}
+		itemDef
+		{
+			rect 16 220 0 0 0 0
 			decoration
 			visible 1
 			textaligny 8

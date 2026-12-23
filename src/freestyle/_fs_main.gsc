@@ -119,6 +119,7 @@ onPlayerConnect()
 		player thread watchKey("fs_key3", "+actionslot 3");
 		player thread onChangedKit();
 		player thread onPlayerSpawned();
+		player thread freestyle\_fs_routes::watchSpectate();
 		level thread freestyle\_fs_routes::watchLeave(player);
 
 		// The game's default. Other mods turn lunges off with it.

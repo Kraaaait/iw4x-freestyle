@@ -2267,7 +2267,19 @@
 		}
 		itemDef
 		{
-			rect 85 -150 230 20 2 2
+			rect 85 -151 230 20 2 2
+			decoration
+			visible 1
+			textfont 1
+			textalign 8
+			textscale 0.375
+			textstyle 3
+			forecolor 1 1 1 1
+			exp text ( "Author time: " + dvarString( "ui_fs_author" ) )
+		}
+		itemDef
+		{
+			rect 85 -135 230 20 2 2
 			decoration
 			visible 1
 			textfont 1
@@ -2279,7 +2291,7 @@
 		}
 		itemDef
 		{
-			rect 85 -133 230 20 2 2
+			rect 85 -119 230 20 2 2
 			decoration
 			visible 1
 			textfont 1
@@ -2291,7 +2303,7 @@
 		}
 		itemDef
 		{
-			rect 85 -116 230 20 2 2
+			rect 85 -103 230 20 2 2
 			decoration
 			visible 1
 			textfont 1
@@ -2303,7 +2315,7 @@
 		}
 		itemDef
 		{
-			rect 85 -91 230 20 2 2
+			rect 85 -86 230 20 2 2
 			decoration
 			visible 1
 			textfont 1

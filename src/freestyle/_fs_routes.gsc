@@ -7,7 +7,10 @@
 //
 // The clock starts when the player leaves the start, in between two frames if
 // need be, and stops at the finish the same way. The finish only counts after
-// all checkpoints, in their order.
+// all checkpoints, in their order, and only for who stays up there: a moment
+// after they touched it they have to stand at its height, or jump on from it.
+//
+// The author time is that of the recording. Faster runs don't change it.
 //
 // Each route is a file in the mod's folder, scriptdata/freestyle/
 // <map>_<number>.txt, with its ten best times and the best run for the ghost.
@@ -29,6 +32,11 @@ init()
 	level.fsStartRadius = 24;
 	level.fsGateRadius = 100;
 	level.fsFinishRadius = 60;
+	// How far from the height of the finish still counts, how long after they
+	// landed the game looks, and how long they have to land.
+	level.fsFinishHeight = 40;
+	level.fsFinishStay = 200;
+	level.fsFinishLand = 600;
 	level.fsMaxRoutes = 32;
 	level.fsMaxGates = 30;
 	level.fsMaxTime = 180000;
@@ -116,7 +124,7 @@ writeRoute(file, route)
 	nl = "\n";
 
 	text = "freestyle|1" + nl;
-	text += "author|" + route.guid + "|" + route.author + nl;
+	text += "author|" + route.guid + "|" + route.author + "|" + route.authorTime + nl;
 	text += "start|" + packPlace(route.start.origin, route.start.yaw) + " " + packNumber(route.start.pitch) + nl;
 	text += "finish|" + packPlace(route.finish, 0) + nl;
 	for(i = 0; i < route.gates.size; i++)
@@ -266,6 +274,8 @@ readRoute(list, id)
 	route.id = id;
 	// Whether the best run is in the file with the times, not in the route's own.
 	route.beaten = false;
+	if(!isDefined(route.authorTime))
+		route.authorTime = oldAuthorTime(route);
 	if(list != "official")
 		return route;
 
@@ -282,6 +292,38 @@ readRoute(list, id)
 	for(i = 0; i < mine.times.size; i++)
 		addTime(route, mine.times[i]);
 	return route;
+}
+
+// Routes from before there was an author time in the file. As long as nobody was
+// faster the best time is the author's. Else the run of the recording is still
+// there, with a place every tenth of a second, and it tells about the same.
+oldAuthorTime(route)
+{
+	if(!fileExists(lineFileOf(route)))
+		return route.times[0].ms;
+
+	line = readRun(lineFileOf(route));
+	frames = [];
+	for(i = 0; i < line.size; i++)
+	{
+		tokens = strTok(line[i], " ");
+		for(j = 0; j + 3 < tokens.size; j += 4)
+		{
+			frame = unpackPlace(tokens, j);
+			frame.time = frames.size * 100;
+			frames[frames.size] = frame;
+		}
+	}
+
+	// The last place is the first one in the circle.
+	last = lastOutside(frames, frames.size - 2, route.finish, level.fsFinishRadius);
+	if(last < 0)
+		return route.times[0].ms;
+
+	ms = arrival(frames, last, route.finish, level.fsFinishRadius);
+	if(ms < route.times[0].ms)
+		return route.times[0].ms;
+	return ms;
 }
 
 sameRoute(a, b)
@@ -329,6 +371,8 @@ readRouteFile(file)
 					break;
 				route.guid = parts[1];
 				route.author = parts[2];
+				if(parts.size > 3)
+					route.authorTime = int(parts[3]);
 				break;
 			case "start":
 				if(tokens.size < 5)
@@ -439,6 +483,12 @@ bestOf(route, guid)
 }
 
 // Milliseconds as "1:02.345".
+beatAuthor(route, guid)
+{
+	time = bestOf(route, guid);
+	return isDefined(time) && time.ms < route.authorTime;
+}
+
 timeText(ms)
 {
 	minutes = int(ms / 60000);
@@ -649,6 +699,7 @@ updateDvars()
 	name = "^1none yet";
 	best = "-";
 	mine = "-";
+	author = "-";
 	moves = "-";
 
 	route = self selected();
@@ -659,10 +710,11 @@ updateDvars()
 		time = bestOf(route, self getGuid());
 		if(isDefined(time))
 			mine = "^2" + timeText(time.ms);
+		author = "^2" + timeText(route.authorTime) + "^7 " + route.author;
 		moves = movesText(route.moves);
 	}
 
-	self setClientDvars("ui_fs_route", name, "ui_fs_best", best, "ui_fs_mine", mine, "ui_fs_moves", moves);
+	self setClientDvars("ui_fs_route", name, "ui_fs_best", best, "ui_fs_mine", mine, "ui_fs_author", author, "ui_fs_moves", moves);
 	self setClientDvars("ui_fs_ghost", int(self.fs.ghost), "ui_fs_line", int(self.fs.line), "ui_fs_keys", int(self.fsKeys.on));
 }
 
@@ -843,6 +895,21 @@ leave()
 	self showState();
 	cleanUp();
 	self freestyle\_fs_main::updateWeapons();
+}
+
+// Spectators don't play a route, so its bots don't have to wait for them.
+watchSpectate()
+{
+	self endon("disconnect");
+
+	for(;;)
+	{
+		self waittill("joined_spectators");
+		if(!isDefined(self.fs.route))
+			continue;
+		self cancel(undefined);
+		self leave();
+	}
 }
 
 watchLeave(player)
@@ -1029,6 +1096,11 @@ arrival(frames, i, center, radius)
 save()
 {
 	f = self.fs;
+	if(!(self isOnGround()))
+	{
+		self iPrintln("Stand on the ^1ground^7 to finish");
+		return;
+	}
 	self addFrame();
 
 	finish = self.origin;
@@ -1062,6 +1134,7 @@ save()
 	route.author = plainName(self.name);
 	route.start = f.start;
 	route.finish = finish;
+	route.authorTime = ms;
 	route.moves = f.moves;
 	route.gates = [];
 	route.splits = [];
@@ -1088,6 +1161,10 @@ save()
 	{
 		if(bots[i].fsBot.guid == route.guid)
 		{
+			// They are the route's from now on, and leave with its last player.
+			bots[i].fsBot.route = route;
+			bots[i].fsBot.guid = "route";
+
 			bot = spawnStruct();
 			bot.origin = bots[i].fsBot.origin;
 			bot.yaw = bots[i].fsBot.yaw;
@@ -1214,6 +1291,7 @@ waitForStart(before)
 	f.splits = [];
 	f.moves = [];
 	f.next = 0;
+	f.landing = undefined;
 	self addFrame();
 
 	if(f.state == "armed")
@@ -1247,7 +1325,18 @@ checkFinish(before)
 {
 	f = self.fs;
 	route = f.route;
+
+	if(isDefined(f.landing))
+	{
+		self checkLanding();
+		return;
+	}
+
 	if(distanceToWay(before, self.origin, route.finish) > level.fsFinishRadius)
+		return;
+
+	// Already falling past it.
+	if(self.origin[2] < route.finish[2] - level.fsFinishHeight)
 		return;
 
 	// The start or the way there can be next to the finish.
@@ -1257,9 +1346,59 @@ checkFinish(before)
 		return;
 
 	enter = enterFraction(before, self.origin, route.finish, level.fsFinishRadius);
-	ms = getTime() - f.startTime - 50 + int(50 * enter);
 	self addFrame();
-	self finished(route, ms);
+
+	f.landing = spawnStruct();
+	f.landing.ms = getTime() - f.startTime - 50 + int(50 * enter);
+	f.landing.time = getTime();
+	f.landing.frames = f.frames.size;
+	self checkLanding();
+}
+
+// They touched the finish. Whether they stay up there decides if it counts, but
+// the time is that of the touch.
+checkLanding()
+{
+	f = self.fs;
+	landing = f.landing;
+	above = self.origin[2] - f.route.finish[2];
+
+	if(above < 0 - level.fsFinishHeight)
+	{
+		f.landing = undefined;
+		self iPrintlnBold("You ^1fell off^7 the finish");
+		return;
+	}
+
+	onGround = self isOnGround();
+	if(onGround && above <= level.fsFinishHeight)
+	{
+		if(!isDefined(landing.stood))
+			landing.stood = getTime();
+	}
+	else if(!onGround && self getVelocity()[2] <= 0)
+	{
+		// Over the edge, or not there yet.
+		landing.stood = undefined;
+	}
+
+	if(!isDefined(landing.stood))
+	{
+		// Another touch can still count.
+		if(getTime() - landing.time > level.fsFinishLand)
+			f.landing = undefined;
+		return;
+	}
+	if(getTime() - landing.stood < level.fsFinishStay)
+		return;
+
+	// The ghost stops where they touched it.
+	frames = [];
+	for(i = 0; i < landing.frames; i++)
+		frames[i] = f.frames[i];
+	f.frames = frames;
+	f.landing = undefined;
+	self finished(f.route, landing.ms);
 }
 
 finished(route, ms)
@@ -1273,6 +1412,8 @@ finished(route, ms)
 	record = route.times[0];
 	delta = ms - record.ms;
 	guid = self getGuid();
+	if(ms < route.authorTime && guid != route.guid && !beatAuthor(route, guid))
+		self iPrintln("You beat the ^2author time^7 of " + timeText(route.authorTime));
 	if(!addTime(route, newTime(ms, guid, plainName(self.name))))
 	{
 		self iPrintlnBold("^3" + timeText(ms) + "^7, your best is ^2" + timeText(bestOf(route, guid).ms));

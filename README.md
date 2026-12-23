@@ -7,6 +7,7 @@ A movement mod for Modern Warfare 2 on [IW4x](https://github.com/iw4x/iw4x-clien
 - **Routes.** Record any path as a route, with optional checkpoints. Everyone on the server can race it. Each route keeps its ten best times.
 - **Ghost and path line.** The best run plays along with you, and a green line shows the original recording.
 - **Route map.** All routes on a map of the level, in three lists: Official, Server and Mine. Hover a number to watch a flyover of the route, click it to race.
+- **Author times.** Every route keeps the time of its first recording as a time to beat. A finish counts when you stay up on it.
 - **Flow score.** Strafes, bounces, RPG jumps, shotgun jumps and knife lunges add points. Linking different moves raises the multiplier.
 - **Bots.** Place enemy bots to lunge at, and shotgun jump bots that push you when you shoot them.
 - **Keys and speed** on screen.

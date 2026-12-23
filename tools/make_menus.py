@@ -54,7 +54,7 @@ def menu(name,title,about,rows,keys,info=()):
 menu('fs','Freestyle','the menu, on action slot 1.',
  ['M. Pick a route on the map','1. Race this route','2. Record a route from here','3. Set practice spot here','4. Leave the route','5. Bots','O. Options'],
  [('m','map',1),('1','race',1),('2','record',1),('3','spot',1),('4','leave',1),('5','bots',1),('o','options',1)],
- [('Route','ui_fs_route'),('Best','ui_fs_best'),('Yours','ui_fs_mine')])
+ [('Route','ui_fs_route'),('Author time','ui_fs_author'),('Best','ui_fs_best'),('Yours','ui_fs_mine')])
 menu('fs_bots','Bots','the bots, from the menu.',
  ['1. Shotgun jump bot at the crosshair','2. Enemy bot at the crosshair','3. Remove the bot at the crosshair'],
  [('1','jumpbot',0),('2','enemybot',0),('3','removebot',0)])
