@@ -1,0 +1,2393 @@
+// Freestyle for IW4x: the routes on the map of the level.
+//
+// ui_fs_r1 and on are where the routes start, ui_fs_p0 and on the dots along the
+// one under the mouse, ui_fs_ps and ui_fs_pe its start and its finish. Each is
+// one number, x * 2000 + y, in quarters of a unit from the top left of the map.
+// _fs_map.gsc sets them all.
+//
+// ui_fs_list is the list that shows, ui_fs_n1 to n3 how many routes each has.
+{
+	menuDef
+	{
+		name "fs_map"
+		rect 0 0 640 480 0 0
+		focuscolor 1 1 1 1
+		visible 1
+		onESC
+		{
+			close self;
+		}
+		onClose
+		{
+			scriptMenuResponse "close";
+		}
+		execKey "m"
+		{
+			close self;
+		}
+		execKey "1"
+		{
+			scriptMenuResponse "official";
+		}
+		execKey "2"
+		{
+			scriptMenuResponse "server";
+		}
+		execKey "3"
+		{
+			scriptMenuResponse "mine";
+		}
+		execKey "0"
+		{
+			scriptMenuResponse "delete";
+		}
+		execKey "f"
+		{
+			scriptMenuResponse "move";
+		}
+		itemDef
+		{
+			rect -1000 -600 1085 1200 2 2
+			decoration
+			visible 1
+			style 3
+			forecolor 0 0 0 0.8
+			background "white"
+		}
+		itemDef
+		{
+			rect 415 -600 700 1200 2 2
+			decoration
+			visible 1
+			style 3
+			forecolor 0 0 0 0.8
+			background "white"
+		}
+		itemDef
+		{
+			rect 85 -600 330 535 2 2
+			decoration
+			visible 1
+			style 3
+			forecolor 0 0 0 0.8
+			background "white"
+		}
+		itemDef
+		{
+			rect 85 145 330 500 2 2
+			decoration
+			visible 1
+			style 3
+			forecolor 0 0 0 0.8
+			background "white"
+		}
+		itemDef
+		{
+			rect 85 -65 330 210 2 2
+			decoration
+			visible 1
+			border 1
+			bordersize 1
+			bordercolor 1 1 1 0.35
+		}
+		itemDef
+		{
+			rect -310 -190 380 380 2 2
+			decoration
+			visible 1
+			style 3
+			border 1
+			bordersize 1
+			forecolor 0.1 0.12 0.14 0.8
+			bordercolor 1 1 1 0.35
+			background "white"
+		}
+		itemDef
+		{
+			rect -310 -190 380 380 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_mm" ) == 1 )
+			type 8
+			ownerdraw 181
+			forecolor 1 1 1 1
+			background "compass_map_default"
+		}
+		itemDef
+		{
+			rect -310 -190 380 380 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_mm" ) == 1 )
+			type 8
+			ownerdraw 183
+			forecolor 1 1 1 1
+			background "compassping_player"
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 0 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p0" ) - ( dvarInt( "ui_fs_p0" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p0" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 1 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p1" ) - ( dvarInt( "ui_fs_p1" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p1" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 2 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p2" ) - ( dvarInt( "ui_fs_p2" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p2" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 3 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p3" ) - ( dvarInt( "ui_fs_p3" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p3" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 4 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p4" ) - ( dvarInt( "ui_fs_p4" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p4" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 5 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p5" ) - ( dvarInt( "ui_fs_p5" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p5" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 6 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p6" ) - ( dvarInt( "ui_fs_p6" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p6" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 7 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p7" ) - ( dvarInt( "ui_fs_p7" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p7" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 8 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p8" ) - ( dvarInt( "ui_fs_p8" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p8" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 9 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p9" ) - ( dvarInt( "ui_fs_p9" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p9" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 10 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p10" ) - ( dvarInt( "ui_fs_p10" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p10" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 11 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p11" ) - ( dvarInt( "ui_fs_p11" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p11" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 12 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p12" ) - ( dvarInt( "ui_fs_p12" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p12" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 13 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p13" ) - ( dvarInt( "ui_fs_p13" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p13" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 14 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p14" ) - ( dvarInt( "ui_fs_p14" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p14" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 15 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p15" ) - ( dvarInt( "ui_fs_p15" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p15" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 16 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p16" ) - ( dvarInt( "ui_fs_p16" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p16" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 17 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p17" ) - ( dvarInt( "ui_fs_p17" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p17" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 18 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p18" ) - ( dvarInt( "ui_fs_p18" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p18" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 19 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p19" ) - ( dvarInt( "ui_fs_p19" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p19" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 20 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p20" ) - ( dvarInt( "ui_fs_p20" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p20" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 21 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p21" ) - ( dvarInt( "ui_fs_p21" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p21" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 22 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p22" ) - ( dvarInt( "ui_fs_p22" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p22" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 23 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p23" ) - ( dvarInt( "ui_fs_p23" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p23" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 24 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p24" ) - ( dvarInt( "ui_fs_p24" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p24" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 25 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p25" ) - ( dvarInt( "ui_fs_p25" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p25" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 26 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p26" ) - ( dvarInt( "ui_fs_p26" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p26" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 27 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p27" ) - ( dvarInt( "ui_fs_p27" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p27" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 28 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p28" ) - ( dvarInt( "ui_fs_p28" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p28" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 29 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p29" ) - ( dvarInt( "ui_fs_p29" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p29" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 30 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p30" ) - ( dvarInt( "ui_fs_p30" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p30" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 31 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p31" ) - ( dvarInt( "ui_fs_p31" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p31" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 32 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p32" ) - ( dvarInt( "ui_fs_p32" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p32" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 33 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p33" ) - ( dvarInt( "ui_fs_p33" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p33" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 34 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p34" ) - ( dvarInt( "ui_fs_p34" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p34" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 35 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p35" ) - ( dvarInt( "ui_fs_p35" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p35" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 36 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p36" ) - ( dvarInt( "ui_fs_p36" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p36" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 37 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p37" ) - ( dvarInt( "ui_fs_p37" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p37" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 38 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p38" ) - ( dvarInt( "ui_fs_p38" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p38" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 39 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p39" ) - ( dvarInt( "ui_fs_p39" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p39" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 40 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p40" ) - ( dvarInt( "ui_fs_p40" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p40" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 41 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p41" ) - ( dvarInt( "ui_fs_p41" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p41" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 42 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p42" ) - ( dvarInt( "ui_fs_p42" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p42" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 43 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p43" ) - ( dvarInt( "ui_fs_p43" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p43" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 44 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p44" ) - ( dvarInt( "ui_fs_p44" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p44" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 45 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p45" ) - ( dvarInt( "ui_fs_p45" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p45" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 46 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p46" ) - ( dvarInt( "ui_fs_p46" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p46" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 47 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p47" ) - ( dvarInt( "ui_fs_p47" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p47" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 48 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p48" ) - ( dvarInt( "ui_fs_p48" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p48" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 49 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p49" ) - ( dvarInt( "ui_fs_p49" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p49" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 50 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p50" ) - ( dvarInt( "ui_fs_p50" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p50" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 51 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p51" ) - ( dvarInt( "ui_fs_p51" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p51" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 52 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p52" ) - ( dvarInt( "ui_fs_p52" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p52" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 53 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p53" ) - ( dvarInt( "ui_fs_p53" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p53" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 54 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p54" ) - ( dvarInt( "ui_fs_p54" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p54" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 55 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p55" ) - ( dvarInt( "ui_fs_p55" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p55" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 56 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p56" ) - ( dvarInt( "ui_fs_p56" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p56" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 57 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p57" ) - ( dvarInt( "ui_fs_p57" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p57" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 58 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p58" ) - ( dvarInt( "ui_fs_p58" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p58" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 59 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p59" ) - ( dvarInt( "ui_fs_p59" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p59" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 60 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p60" ) - ( dvarInt( "ui_fs_p60" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p60" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 61 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p61" ) - ( dvarInt( "ui_fs_p61" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p61" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 62 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p62" ) - ( dvarInt( "ui_fs_p62" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p62" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 63 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p63" ) - ( dvarInt( "ui_fs_p63" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p63" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 64 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p64" ) - ( dvarInt( "ui_fs_p64" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p64" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 65 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p65" ) - ( dvarInt( "ui_fs_p65" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p65" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 66 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p66" ) - ( dvarInt( "ui_fs_p66" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p66" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 67 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p67" ) - ( dvarInt( "ui_fs_p67" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p67" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 68 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p68" ) - ( dvarInt( "ui_fs_p68" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p68" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 69 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p69" ) - ( dvarInt( "ui_fs_p69" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p69" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 70 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p70" ) - ( dvarInt( "ui_fs_p70" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p70" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 71 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p71" ) - ( dvarInt( "ui_fs_p71" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p71" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 72 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p72" ) - ( dvarInt( "ui_fs_p72" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p72" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 73 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p73" ) - ( dvarInt( "ui_fs_p73" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p73" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 74 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p74" ) - ( dvarInt( "ui_fs_p74" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p74" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 75 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p75" ) - ( dvarInt( "ui_fs_p75" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p75" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 76 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p76" ) - ( dvarInt( "ui_fs_p76" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p76" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 77 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p77" ) - ( dvarInt( "ui_fs_p77" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p77" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 78 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p78" ) - ( dvarInt( "ui_fs_p78" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p78" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 3 3 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pn" ) > 79 )
+			style 3
+			forecolor 0.24 1 0.27 1
+			background "white"
+			exp rect x ( -311.5 + ( ( dvarInt( "ui_fs_p79" ) - ( dvarInt( "ui_fs_p79" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -191.5 + ( dvarInt( "ui_fs_p79" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 7 7 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_pe" ) >= 0 )
+			style 3
+			forecolor 1 0.8 0.2 1
+			background "white"
+			exp rect x ( -313.5 + ( ( dvarInt( "ui_fs_pe" ) - ( dvarInt( "ui_fs_pe" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -193.5 + ( dvarInt( "ui_fs_pe" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			rect 0 0 15 15 2 2
+			decoration
+			visible when ( dvarInt( "ui_fs_ps" ) >= 0 )
+			style 3
+			forecolor 1 1 1 1
+			background "white"
+			exp rect x ( -317.5 + ( ( dvarInt( "ui_fs_ps" ) - ( dvarInt( "ui_fs_ps" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -197.5 + ( dvarInt( "ui_fs_ps" ) % 2000 ) * 0.25 )
+		}
+		itemDef
+		{
+			name "route1"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 1 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "1"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r1" ) - ( dvarInt( "ui_fs_r1" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r1" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see1";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go1";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route2"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 2 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "2"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r2" ) - ( dvarInt( "ui_fs_r2" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r2" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see2";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go2";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route3"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 3 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "3"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r3" ) - ( dvarInt( "ui_fs_r3" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r3" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see3";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go3";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route4"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 4 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "4"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r4" ) - ( dvarInt( "ui_fs_r4" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r4" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see4";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go4";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route5"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 5 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "5"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r5" ) - ( dvarInt( "ui_fs_r5" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r5" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see5";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go5";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route6"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 6 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "6"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r6" ) - ( dvarInt( "ui_fs_r6" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r6" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see6";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go6";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route7"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 7 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "7"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r7" ) - ( dvarInt( "ui_fs_r7" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r7" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see7";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go7";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route8"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 8 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "8"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r8" ) - ( dvarInt( "ui_fs_r8" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r8" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see8";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go8";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route9"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 9 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "9"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r9" ) - ( dvarInt( "ui_fs_r9" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r9" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see9";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go9";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route10"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 10 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "10"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r10" ) - ( dvarInt( "ui_fs_r10" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r10" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see10";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go10";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route11"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 11 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "11"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r11" ) - ( dvarInt( "ui_fs_r11" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r11" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see11";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go11";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route12"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 12 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "12"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r12" ) - ( dvarInt( "ui_fs_r12" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r12" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see12";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go12";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route13"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 13 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "13"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r13" ) - ( dvarInt( "ui_fs_r13" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r13" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see13";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go13";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route14"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 14 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "14"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r14" ) - ( dvarInt( "ui_fs_r14" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r14" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see14";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go14";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route15"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 15 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "15"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r15" ) - ( dvarInt( "ui_fs_r15" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r15" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see15";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go15";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route16"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 16 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "16"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r16" ) - ( dvarInt( "ui_fs_r16" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r16" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see16";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go16";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route17"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 17 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "17"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r17" ) - ( dvarInt( "ui_fs_r17" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r17" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see17";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go17";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route18"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 18 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "18"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r18" ) - ( dvarInt( "ui_fs_r18" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r18" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see18";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go18";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route19"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 19 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "19"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r19" ) - ( dvarInt( "ui_fs_r19" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r19" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see19";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go19";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route20"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 20 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "20"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r20" ) - ( dvarInt( "ui_fs_r20" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r20" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see20";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go20";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route21"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 21 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "21"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r21" ) - ( dvarInt( "ui_fs_r21" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r21" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see21";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go21";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route22"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 22 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "22"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r22" ) - ( dvarInt( "ui_fs_r22" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r22" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see22";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go22";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route23"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 23 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "23"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r23" ) - ( dvarInt( "ui_fs_r23" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r23" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see23";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go23";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route24"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 24 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "24"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r24" ) - ( dvarInt( "ui_fs_r24" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r24" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see24";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go24";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route25"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 25 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "25"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r25" ) - ( dvarInt( "ui_fs_r25" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r25" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see25";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go25";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route26"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 26 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "26"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r26" ) - ( dvarInt( "ui_fs_r26" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r26" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see26";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go26";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route27"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 27 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "27"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r27" ) - ( dvarInt( "ui_fs_r27" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r27" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see27";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go27";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route28"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 28 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "28"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r28" ) - ( dvarInt( "ui_fs_r28" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r28" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see28";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go28";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route29"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 29 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "29"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r29" ) - ( dvarInt( "ui_fs_r29" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r29" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see29";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go29";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route30"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 30 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "30"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r30" ) - ( dvarInt( "ui_fs_r30" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r30" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see30";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go30";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route31"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 31 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "31"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r31" ) - ( dvarInt( "ui_fs_r31" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r31" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see31";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go31";
+				close self;
+			}
+		}
+		itemDef
+		{
+			name "route32"
+			rect 0 0 13 13 2 2
+			visible when ( dvarInt( "ui_fs_rn" ) >= 32 )
+			type 1
+			style 1
+			forecolor 1 1 1 1
+			backcolor 0.05 0.4 0.12 1
+			background "white"
+			textfont 1
+			textalign 9
+			textscale 0.25
+			textstyle 3
+			text "32"
+			exp rect x ( -316.5 + ( ( dvarInt( "ui_fs_r32" ) - ( dvarInt( "ui_fs_r32" ) % 2000 ) ) / 2000 ) * 0.25 )
+			exp rect y ( -196.5 + ( dvarInt( "ui_fs_r32" ) % 2000 ) * 0.25 )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self backcolor 0.1 0.75 0.2 1;
+				scriptMenuResponse "see32";
+			}
+			leaveFocus
+			{
+				setItemColor self backcolor 0.05 0.4 0.12 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "go32";
+				close self;
+			}
+		}
+		itemDef
+		{
+			rect 85 -190 108 18 2 2
+			decoration
+			visible 1
+			style 3
+			border 1
+			bordersize 1
+			bordercolor 1 1 1 0.35
+			forecolor 0.1 0.12 0.14 0.8
+			background "white"
+		}
+		itemDef
+		{
+			rect 85 -190 108 18 2 2
+			decoration
+			visible when ( dvarString( "ui_fs_list" ) == "official" )
+			style 3
+			forecolor 0.05 0.4 0.12 1
+			background "white"
+		}
+		itemDef
+		{
+			rect 85 -190 108 18 2 2
+			visible 1
+			type 1
+			textfont 1
+			textalign 9
+			textscale 0.375
+			textstyle 3
+			forecolor 0.8 0.8 0.8 1
+			exp text ( "1. Official (" + dvarString( "ui_fs_n1" ) + ")" )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self forecolor 0.4 1 0.4 1;
+			}
+			leaveFocus
+			{
+				setItemColor self forecolor 0.8 0.8 0.8 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "official";
+			}
+		}
+		itemDef
+		{
+			rect 196 -190 108 18 2 2
+			decoration
+			visible 1
+			style 3
+			border 1
+			bordersize 1
+			bordercolor 1 1 1 0.35
+			forecolor 0.1 0.12 0.14 0.8
+			background "white"
+		}
+		itemDef
+		{
+			rect 196 -190 108 18 2 2
+			decoration
+			visible when ( dvarString( "ui_fs_list" ) == "server" )
+			style 3
+			forecolor 0.05 0.4 0.12 1
+			background "white"
+		}
+		itemDef
+		{
+			rect 196 -190 108 18 2 2
+			visible 1
+			type 1
+			textfont 1
+			textalign 9
+			textscale 0.375
+			textstyle 3
+			forecolor 0.8 0.8 0.8 1
+			exp text ( "2. Server (" + dvarString( "ui_fs_n2" ) + ")" )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self forecolor 0.4 1 0.4 1;
+			}
+			leaveFocus
+			{
+				setItemColor self forecolor 0.8 0.8 0.8 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "server";
+			}
+		}
+		itemDef
+		{
+			rect 307 -190 108 18 2 2
+			decoration
+			visible 1
+			style 3
+			border 1
+			bordersize 1
+			bordercolor 1 1 1 0.35
+			forecolor 0.1 0.12 0.14 0.8
+			background "white"
+		}
+		itemDef
+		{
+			rect 307 -190 108 18 2 2
+			decoration
+			visible when ( dvarString( "ui_fs_list" ) == "mine" )
+			style 3
+			forecolor 0.05 0.4 0.12 1
+			background "white"
+		}
+		itemDef
+		{
+			rect 307 -190 108 18 2 2
+			visible 1
+			type 1
+			textfont 1
+			textalign 9
+			textscale 0.375
+			textstyle 3
+			forecolor 0.8 0.8 0.8 1
+			exp text ( "3. Mine (" + dvarString( "ui_fs_n3" ) + ")" )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self forecolor 0.4 1 0.4 1;
+			}
+			leaveFocus
+			{
+				setItemColor self forecolor 0.8 0.8 0.8 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "mine";
+			}
+		}
+		itemDef
+		{
+			rect 85 -167 230 20 2 2
+			decoration
+			visible 1
+			textfont 1
+			textalign 8
+			textscale 0.375
+			textstyle 3
+			forecolor 1 1 1 1
+			exp text ( "Route: " + dvarString( "ui_fs_route" ) )
+		}
+		itemDef
+		{
+			rect 85 -150 230 20 2 2
+			decoration
+			visible 1
+			textfont 1
+			textalign 8
+			textscale 0.375
+			textstyle 3
+			forecolor 1 1 1 1
+			exp text ( "Best: " + dvarString( "ui_fs_best" ) )
+		}
+		itemDef
+		{
+			rect 85 -133 230 20 2 2
+			decoration
+			visible 1
+			textfont 1
+			textalign 8
+			textscale 0.375
+			textstyle 3
+			forecolor 1 1 1 1
+			exp text ( "Yours: " + dvarString( "ui_fs_mine" ) )
+		}
+		itemDef
+		{
+			rect 85 -116 230 20 2 2
+			decoration
+			visible 1
+			textfont 1
+			textalign 8
+			textscale 0.375
+			textstyle 3
+			forecolor 1 1 1 1
+			exp text ( "Moves: " + dvarString( "ui_fs_moves" ) )
+		}
+		itemDef
+		{
+			rect 85 -91 230 20 2 2
+			decoration
+			visible 1
+			textfont 1
+			textalign 8
+			textscale 0.375
+			textstyle 3
+			forecolor 1 0.8 0.3 1
+			exp text ( dvarString( "ui_fs_note" ) )
+		}
+		itemDef
+		{
+			rect 85 148 230 20 2 2
+			decoration
+			visible 1
+			textfont 1
+			textalign 8
+			textscale 0.375
+			textstyle 3
+			forecolor 0.8 0.8 0.8 1
+			text "Click a number to race that route"
+		}
+		itemDef
+		{
+			rect 85 165 330 18 2 2
+			visible when ( dvarString( "ui_fs_delete" ) != "" )
+			type 1
+			textfont 1
+			textalign 8
+			textscale 0.375
+			textstyle 3
+			forecolor 0.8 0.8 0.8 1
+			exp text ( dvarString( "ui_fs_delete" ) )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self forecolor 0.4 1 0.4 1;
+			}
+			leaveFocus
+			{
+				setItemColor self forecolor 0.8 0.8 0.8 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "delete";
+			}
+		}
+		itemDef
+		{
+			rect 85 182 330 18 2 2
+			visible when ( dvarString( "ui_fs_move" ) != "" )
+			type 1
+			textfont 1
+			textalign 8
+			textscale 0.375
+			textstyle 3
+			forecolor 0.8 0.8 0.8 1
+			exp text ( dvarString( "ui_fs_move" ) )
+			onFocus
+			{
+				play "mouse_over";
+				setItemColor self forecolor 0.4 1 0.4 1;
+			}
+			leaveFocus
+			{
+				setItemColor self forecolor 0.8 0.8 0.8 1;
+			}
+			action
+			{
+				play "mouse_click";
+				scriptMenuResponse "move";
+			}
+		}
+		itemDef
+		{
+			rect 85 199 230 20 2 2
+			decoration
+			visible 1
+			textfont 1
+			textalign 8
+			textscale 0.375
+			textstyle 3
+			forecolor 0.8 0.8 0.8 1
+			text "ESC. Back to the game"
+		}
+	}
+}

@@ -1,0 +1,60 @@
+// Freestyle for IW4x: a page in the game's options, also from our own menu.
+//
+// The game shows ui_fs_ghost, ui_fs_line and ui_fs_keys, but _fs_routes.gsc has
+// the real ones, sets these after every change and keeps them for the player.
+#include "ui/menudef.h"
+#include "ui_mp/main.inc"
+#include "ui_mp/pc_options.inc"
+
+#define PC_OPTIONS_ROW_MEM							ui_row_freestyle
+
+#define MENU_NAME									"fs_options"
+
+#undef CHOICE_GROUP
+#define CHOICE_GROUP								MENU_NAME
+
+#define ON_MENU_OPEN \
+	PC_OPTIONS_ROW_RESTORE \
+	setLocalVarString								ui_hint_text "@NULL_EMPTY"; \
+	setLocalVarBool									ui_hint_display 1; \
+	scriptMenuResponse								"open";
+
+#define ON_MENU_CLOSE \
+	setLocalVarBool									ui_hint_display 0;
+
+#define ON_MENU_ESC \
+	close self; \
+	if (!localVarBool("ui_fs_alone")) \
+	{ \
+		open										"main_options"; \
+	}
+
+{
+	menuDef
+	{
+		name										MENU_NAME
+		rect										0 0 640 480
+		foreColor									CHOICE_TEXTCOLOR
+		focusColor									CHOICE_TEXTCOLOR
+		blurWorld									7
+
+		MENU_ON_OPEN(ON_MENU_OPEN)
+		MENU_ON_CLOSE(ON_MENU_CLOSE)
+		MENU_ON_ESC(ON_MENU_ESC)
+
+		#define BACKGROUND_PC_OPTIONS
+		#define BACKGROUND_IW4
+		#define SIDEBAR_RIGHT
+		#include "ui_mp/bg.inc"
+
+		#include "ui_mp/leftside_options.inc"
+
+		PC_OPTIONS_SECTION_TITLE("Freestyle")
+
+		PC_OPTIONS_DVARYESNO_RAW(0, "Ghost", "ui_fs_ghost", scriptMenuResponse "ghost";, "The best run on the route, running along with you.", when(0), 1)
+		PC_OPTIONS_DVARYESNO_RAW(1, "Path line", "ui_fs_line", scriptMenuResponse "line";, "The green line along the route.", when(0), 1)
+		PC_OPTIONS_DVARYESNO_RAW(2, "Keys and speed", "ui_fs_keys", scriptMenuResponse "keys";, "The keys you hold and your speed, on the screen.", when(0), 1)
+
+		PC_OPTIONS_BUTTON_BACK(ON_MENU_ESC)
+	}
+}

@@ -1,0 +1,75 @@
+# Freestyle for IW4x
+
+A movement mod for Modern Warfare 2 on [IW4x](https://github.com/iw4x/iw4x-client). Record a route, race it against its best run, and link moves for a flow score. It is inspired by [Freestyle](https://hyperline.gg/mods/freestyle), the Deadlock mod by Daniel Kapadia.
+
+## Features
+
+- **Routes.** Record any path as a route, with optional checkpoints. Everyone on the server can race it. Each route keeps its ten best times.
+- **Ghost and path line.** The best run plays along with you, and a green line shows the original recording.
+- **Route map.** All routes on a map of the level, in three lists: Official, Server and Mine. Hover a number to watch a flyover of the route, click it to race.
+- **Flow score.** Strafes, bounces, RPG jumps, shotgun jumps and knife lunges add points. Linking different moves raises the multiplier.
+- **Bots.** Place enemy bots to lunge at, and shotgun jump bots that push you when you shoot them.
+- **Keys and speed** on screen.
+- Bounces and rocket jumps are on, falls don't hurt, ammo doesn't run out, and you spawn as soon as you pick a team.
+
+## Install
+
+You need the 64-bit version of IW4x.
+
+1. Get `z_freestyle.iwd` and `mod.ff`: run `python3 build.py` (any Python 3), which puts both in `build/freestyle/`.
+2. Copy that `freestyle` folder into the `mods` folder of your IW4x install.
+3. Load the mod from the Mods menu, or start the game with `+set fs_game mods/freestyle`.
+
+## Controls
+
+| Key | On a route | While recording |
+| --- | --- | --- |
+| Action slot 1 (N) | Menu | Set a checkpoint |
+| Action slot 2 (5) | Back to the start | Finish and save |
+| Action slot 3 (3) | Back to the start | Start the recording over |
+
+The keys in brackets are the game's defaults. The ghost, the path line and the key display can be turned off under Options > Freestyle, or with O in the menu.
+
+On the route map, 1, 2 and 3 switch lists and 0 deletes a route (you can delete your own, the host can delete any). The host can press F to make a route official.
+
+## Server settings
+
+| Dvar | Default | What it does |
+| --- | --- | --- |
+| `fs_weapons` | `rpg beretta_tactical` | Weapons everyone spawns with, the last one in hand |
+| `fs_shotgun` | `spas12` | Shotgun for routes and bots with shotgun jumps |
+| `fs_bounces` | `1` | Turns bounces on (`bg_bounces`); `0` leaves them alone |
+| `fs_rocketjump` | `1` | Turns rocket jumps on (`bg_rocketJump`); `0` leaves them alone |
+| `fs_record` | `2` | Who can record routes: `0` nobody, `1` the host, `2` everyone |
+| `fs_bots_max` | `10` | How many bots a map can have; each takes a player slot |
+
+## Route files
+
+Routes are text files in `mods/freestyle/scriptdata/freestyle/`:
+
+- `<map>_<number>.txt`: the server's own routes
+- `official/`: official routes, which you can share with the mod; racing never changes them
+- `official_times/`: this server's times on the official routes
+- `players/`: each player's options
+
+## Source
+
+- `src/`: the scripts and menus that go into `z_freestyle.iwd`
+- `tools/`: Python scripts that write `fs.menu`, `fs_bots.menu` and `fs_map.menu`; edit these instead of the menus
+- `effects/`: the green line, built into `mod.ff`
+
+`effects/mod.ff` is already built. You only need this to change the line:
+
+1. Clone [iw4x-x64/oat](https://github.com/iw4x-x64/oat) with its submodules, apply `effects/oat-build.patch` and build the Linker.
+2. Run `python3 effects/make_line.py`.
+3. In `effects/`, run `Linker -b . --load <game>/zone/english/code_post_gfx_mp.ff --load <game>/zone/english/common_mp.ff mod`, then copy `zone_out/mod/mod.ff` over `mod.ff`.
+
+## License
+
+Do whatever you want with it: the mod is in the public domain under the [Unlicense](LICENSE).
+
+Three files are based on other projects and stay under their license, [GPL-3.0](LICENSES/GPL-3.0.txt): `src/ui_mp/main_options.menu` and `src/ui_mp/scriptmenus/fs_options.menu` ([iw4x-rawfiles](https://github.com/iw4x/iw4x-rawfiles)), and `effects/oat-build.patch` ([OpenAssetTools](https://github.com/Laupetin/OpenAssetTools)).
+
+---
+
+Made with AI assistance.

@@ -1,0 +1,26 @@
+diff --git a/src/Linking/Linker.cpp b/src/Linking/Linker.cpp
+index f253b42..1f13f18 100644
+--- a/src/Linking/Linker.cpp
++++ b/src/Linking/Linker.cpp
+@@ -408,7 +408,7 @@ namespace
+                     zoneDirectory = fs::current_path();
+                 auto absoluteZoneDirectory = absolute(zoneDirectory).string();
+ 
+-                auto maybeZone = ZoneLoading::LoadZone(zonePath, std::nullopt);
++                auto maybeZone = ZoneLoading::LoadZone(zonePath, std::nullopt, IGame::FindGameIdByName("IW4MS"));
+                 if (!maybeZone)
+                 {
+                     con::error("Failed to load zone \"{}\": {}", zonePath, maybeZone.error());
+diff --git a/src/ObjLoading/Game/T5/XModel/XModelHighMipVolumeT5.cpp b/src/ObjLoading/Game/T5/XModel/XModelHighMipVolumeT5.cpp
+index 81d4fd3..6b25054 100644
+--- a/src/ObjLoading/Game/T5/XModel/XModelHighMipVolumeT5.cpp
++++ b/src/ObjLoading/Game/T5/XModel/XModelHighMipVolumeT5.cpp
+@@ -94,7 +94,7 @@ namespace
+         const auto v8 = texCoord[2].y - texCoord[1].y;
+         const auto v6 = PointToLineDistSq2D(texCoord[0], texCoord[1], texCoord[2]) * (v7 * v7 + v8 * v8);
+ 
+-        return std::sqrtf(v6) * 0.5f;
++        return std::sqrt(v6) * 0.5f;
+     }
+ 
+     float PointToLineDistSq(const vec3_t& point, const vec3_t& start, const vec3_t& end)

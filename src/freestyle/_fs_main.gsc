@@ -1,0 +1,392 @@
+// Freestyle for IW4x: routes to record and race, bots for shotgun jumps and
+// knife lunges, and a score for linked moves. In the spirit of Freestyle for
+// Deadlock by Daniel Kapadia (hyperline.gg).
+//
+// Keys:
+//   actionslot 1 (N)   the menu, or a checkpoint while recording
+//   actionslot 2 (5)   back to the start of the route, or to the practice spot
+//                      without one; the finish while recording
+//   actionslot 3 (3)   back to the start, and while recording that starts the
+//                      recording over
+//
+// fs_weapons: what everyone has, without "_mp", the last one in hand
+// fs_shotgun: comes with shotgun jump bots, and with routes that have such a jump
+// fs_bounces: 1 turns bounces on (bg_bounces), 0 leaves them alone
+// fs_rocketjump: the same for rocket jumps (bg_rocketJump)
+
+#include freestyle\_fs_util;
+
+init()
+{
+	setDvarIfUninitialized("fs_weapons", "rpg beretta_tactical");
+	setDvarIfUninitialized("fs_shotgun", "spas12");
+	setDvarIfUninitialized("fs_bounces", 1);
+	if(getDvarInt("fs_bounces") == 1)
+		setDvar("bg_bounces", 1);
+
+	setDvarIfUninitialized("fs_rocketjump", 1);
+	if(getDvarInt("fs_rocketjump") == 1)
+		setDvar("bg_rocketJump", 1);
+
+	// Nothing ends the map.
+	setDvar("scr_" + level.gametype + "_timelimit", 0);
+	setDvar("scr_" + level.gametype + "_scorelimit", 0);
+	setDvar("scr_" + level.gametype + "_numlives", 0);
+
+	// Nor does anyone wait for it to start. The game reads these after init().
+	level.gameTweaks["playerwaittime"].value = 0;
+	level.gameTweaks["matchstarttime"].value = 0;
+
+	level.fsGameAllies = level.allies;
+	level.fsGameAxis = level.axis;
+	level.fsGameAutoassign = level.autoassign;
+	level.allies = ::joinAllies;
+	level.axis = ::joinAxis;
+	level.autoassign = ::joinAny;
+
+	level.fsWeapons = strTok(getDvar("fs_weapons"), " ");
+	for(i = 0; i < level.fsWeapons.size; i++)
+		level.fsWeapons[i] = level.fsWeapons[i] + "_mp";
+
+	level.fsShotgun = getDvar("fs_shotgun") + "_mp";
+
+	precacheMenu("fs");
+	precacheMenu("fs_bots");
+	precacheMenu("fs_options");
+
+	level.fsGameDamage = level.callbackPlayerDamage;
+	level.callbackPlayerDamage = ::onPlayerDamage;
+
+	freestyle\_fs_bots::init();
+	freestyle\_fs_ghost::init();
+	freestyle\_fs_path::init();
+	freestyle\_fs_routes::init();
+	freestyle\_fs_map::init();
+	freestyle\_fs_fly::init();
+	freestyle\_fs_keys::init();
+
+	level thread onPlayerConnect();
+}
+
+// Everyone has the same weapons, so whoever picks a team spawns right away
+// instead of picking a class. The bots do that themselves.
+joinAllies()
+{
+	self [[level.fsGameAllies]]();
+	if(self.pers["team"] == "allies")
+		self skipClass();
+}
+
+joinAxis()
+{
+	self [[level.fsGameAxis]]();
+	if(self.pers["team"] == "axis")
+		self skipClass();
+}
+
+joinAny()
+{
+	self [[level.fsGameAutoassign]]();
+	self skipClass();
+}
+
+skipClass()
+{
+	// This closes the class menu, which the game has just opened.
+	if(!isDefined(self.fsBot))
+		self maps\mp\gametypes\_menus::bypassClassChoice();
+}
+
+onPlayerConnect()
+{
+	for(;;)
+	{
+		level waittill("connected", player);
+
+		// No killstreaks for knifing bots. The game sets it after init().
+		level.killstreakRewards = 0;
+
+		if(player freestyle\_fs_bots::connected())
+			continue;
+
+		player freestyle\_fs_routes::setupPlayer();
+		player freestyle\_fs_flow::setupPlayer();
+		player freestyle\_fs_keys::setupPlayer();
+		player freestyle\_fs_routes::loadOptions();
+		player thread onMenuResponse();
+		player thread watchKey("fs_key1", "+actionslot 1");
+		player thread watchKey("fs_key2", "+actionslot 2");
+		player thread watchKey("fs_key3", "+actionslot 3");
+		player thread onChangedKit();
+		player thread onPlayerSpawned();
+		level thread freestyle\_fs_routes::watchLeave(player);
+
+		// The game's default. Other mods turn lunges off with it.
+		player setClientDvar("aim_automelee_range", 128);
+	}
+}
+
+onMenuResponse()
+{
+	self endon("disconnect");
+
+	for(;;)
+	{
+		self waittill("menuresponse", menu, response);
+		if(menu == "fs" || menu == "fs_bots" || menu == "fs_options")
+			self freestyle\_fs_routes::menu(response);
+		else if(menu == "fs_map")
+			self freestyle\_fs_map::menu(response);
+	}
+}
+
+watchKey(key, command)
+{
+	self endon("disconnect");
+
+	self notifyOnPlayerCommand(key, command);
+
+	for(;;)
+	{
+		self waittill(key);
+		if(!isAlive(self))
+			continue;
+
+		// These keys don't get here while the map menu is open.
+		self freestyle\_fs_fly::stop();
+
+		if(key == "fs_key2")
+			self freestyle\_fs_routes::finishOrRetry();
+		else if(key == "fs_key3")
+			self freestyle\_fs_routes::retry();
+		else if(self freestyle\_fs_routes::recording())
+			self freestyle\_fs_routes::addGate();
+		else
+			self openPopupMenu("fs");
+	}
+}
+
+onPlayerSpawned()
+{
+	self endon("disconnect");
+
+	for(;;)
+	{
+		self waittill("spawned_player");
+		self freestyle\_fs_routes::createHud();
+		self freestyle\_fs_keys::createHud();
+		self freestyle\_fs_flow::startOver();
+		self thread loadout();
+		self thread track();
+		self thread freestyle\_fs_routes::afterSpawn();
+
+		if(!isDefined(self.fsWelcomed))
+		{
+			self.fsWelcomed = true;
+
+			// The options menu can be the first one they open.
+			self freestyle\_fs_routes::updateDvars();
+			self iPrintlnBold("^2Freestyle^7   [{+actionslot 1}] menu   [{+actionslot 2}] back to the start");
+		}
+	}
+}
+
+// Everything that has to look at the player every frame.
+track()
+{
+	self endon("disconnect");
+	self endon("death");
+	self endon("joined_spectators");
+	level endon("game_ended");
+
+	for(;;)
+	{
+		if(!self freestyle\_fs_fly::flying())
+		{
+			self freestyle\_fs_routes::update();
+			self freestyle\_fs_flow::update();
+			self freestyle\_fs_keys::update();
+		}
+		wait 0.05;
+	}
+}
+
+// Weapons
+
+// The game gives the class with every spawn, and when a player changes it early
+// in a life.
+onChangedKit()
+{
+	self endon("disconnect");
+
+	for(;;)
+	{
+		self waittill("changed_kit");
+		self thread loadout();
+	}
+}
+
+loadout()
+{
+	self notify("fs_loadout");
+	self endon("fs_loadout");
+	self endon("disconnect");
+	self endon("death");
+	self endon("joined_spectators");
+
+	// After the game has given the class.
+	wait 0.05;
+
+	// It has night vision on the key of our menu.
+	self maps\mp\_utility::_setActionSlot(1, "");
+
+	self maps\mp\_utility::_clearPerks();
+	self maps\mp\perks\_perks::givePerk("specialty_marathon");
+	self maps\mp\perks\_perks::givePerk("specialty_fastreload");
+	self maps\mp\perks\_perks::givePerk("specialty_extendedmelee");
+
+	self takeAllWeapons();
+	self.fsWeapons = [];
+	self updateWeapons();
+
+	// It never runs out.
+	for(;;)
+	{
+		weapon = self getCurrentWeapon();
+		if(has(self.fsWeapons, weapon))
+			self giveMaxAmmo(weapon);
+		wait 1;
+	}
+}
+
+has(list, item)
+{
+	for(i = 0; i < list.size; i++)
+	{
+		if(list[i] == item)
+			return true;
+	}
+	return false;
+}
+
+// What the player should have now: the usual weapons, what the route needs, and
+// the shotgun with a shotgun jump bot of their own.
+neededWeapons()
+{
+	needed = level.fsWeapons;
+
+	shotgun = self freestyle\_fs_bots::ownsJumpBot();
+	route = self.fs.route;
+	if(isDefined(route))
+	{
+		if(has(route.moves, "shotgun"))
+			shotgun = true;
+		if(has(route.moves, "rpg") && !has(needed, "rpg_mp"))
+			needed[needed.size] = "rpg_mp";
+		if(has(route.moves, "knife") && !has(needed, "beretta_tactical_mp"))
+			needed[needed.size] = "beretta_tactical_mp";
+	}
+
+	if(shotgun && !has(needed, level.fsShotgun))
+		needed[needed.size] = level.fsShotgun;
+	return needed;
+}
+
+updateWeapons()
+{
+	// Before the first loadout() there is nothing to change.
+	if(!isAlive(self) || !isDefined(self.fsWeapons))
+		return;
+
+	needed = self neededWeapons();
+	for(i = 0; i < self.fsWeapons.size; i++)
+	{
+		if(!has(needed, self.fsWeapons[i]))
+			self takeWeapon(self.fsWeapons[i]);
+	}
+	for(i = 0; i < needed.size; i++)
+	{
+		if(!has(self.fsWeapons, needed[i]))
+		{
+			self giveWeapon(needed[i]);
+			self giveMaxAmmo(needed[i]);
+		}
+	}
+
+	hand = level.fsWeapons[level.fsWeapons.size - 1];
+	if(self.fsWeapons.size == 0)
+		self setSpawnWeapon(hand);
+	if(!has(needed, self getCurrentWeapon()))
+		self switchToWeapon(hand);
+	self.fsWeapons = needed;
+}
+
+// Damage
+
+// Players can't hurt each other, and nothing they do to themselves kills them.
+// Only the map (falling out of it) and the suicide command do.
+onPlayerDamage(eInflictor, eAttacker, iDamage, iDFlags, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc, psOffsetTime)
+{
+	if(sMeansOfDeath == "MOD_FALLING")
+		return;
+	if(self freestyle\_fs_fly::flying() && sMeansOfDeath != "MOD_SUICIDE")
+		return;
+
+	player = isDefined(eAttacker) && isPlayer(eAttacker) && !(eAttacker isBot());
+
+	if(self isBot())
+	{
+		if(self.fsBot.jump)
+		{
+			if(player && isAlive(eAttacker))
+				eAttacker sharedDamage(eInflictor, iDamage, iDFlags, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc, psOffsetTime);
+			return;
+		}
+
+		if(player && sMeansOfDeath == "MOD_MELEE")
+			eAttacker freestyle\_fs_flow::move("knife");
+	}
+	else if(player && sMeansOfDeath != "MOD_SUICIDE")
+	{
+		if(eAttacker != self)
+			return;
+
+		if(isSubStr(sMeansOfDeath, "MOD_PROJECTILE") || isSubStr(sMeansOfDeath, "MOD_EXPLOSIVE"))
+			self freestyle\_fs_flow::pushed("rpg");
+
+		self.health = self.maxhealth;
+		if(iDamage >= self.maxhealth)
+			iDamage = self.maxhealth - 1;
+	}
+
+	self [[level.fsGameDamage]](eInflictor, eAttacker, iDamage, iDFlags, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc, psOffsetTime);
+
+	if(player && eAttacker == self && isAlive(self) && sMeansOfDeath != "MOD_SUICIDE")
+		self.health = self.maxhealth;
+}
+
+// What the game does to a player who hits a teammate with friendly fire on
+// "shared" (scr_team_fftype 3): half of the damage comes back, with the push
+// in the direction of the shot. That push is the shotgun jump. Only the health
+// is given back, so it can't kill.
+sharedDamage(eInflictor, iDamage, iDFlags, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc, psOffsetTime)
+{
+	iDamage = int(iDamage * 0.5);
+	if(iDamage < 1)
+		iDamage = 1;
+	if(iDamage >= self.maxhealth)
+		iDamage = self.maxhealth - 1;
+
+	if(!isDefined(vDir))
+		iDFlags |= level.iDFLAGS_NO_KNOCKBACK;
+
+	if(weaponClass(sWeapon) == "spread" && sMeansOfDeath != "MOD_MELEE")
+		self freestyle\_fs_flow::pushed("shotgun");
+
+	self.health = self.maxhealth;
+	self.friendlydamage = true;
+	self finishPlayerDamage(eInflictor, self, iDamage, iDFlags, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc, psOffsetTime, 0);
+	self.friendlydamage = undefined;
+	if(isAlive(self))
+		self.health = self.maxhealth;
+}
