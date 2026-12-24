@@ -10,6 +10,9 @@
 // all checkpoints, in their order, and only for who stays up there: a moment
 // after they touched it they have to stand at its height, or jump on from it.
 //
+// The class of the author is part of the route, and so is their com_maxfps: see
+// _fs_class.gsc and _fs_rules.gsc.
+//
 // The author time is that of the recording. Faster runs don't change it.
 //
 // Each route is a file in the mod's folder, scriptdata/freestyle/
@@ -133,7 +136,12 @@ writeRoute(file, route)
 		text += "bot|" + packPlace(route.bots[i].origin, route.bots[i].yaw) + " " + route.bots[i].jump + nl;
 	for(i = 0; i < route.times.size; i++)
 		text += "time|" + route.times[i].ms + "|" + route.times[i].guid + "|" + route.times[i].name + nl;
-	text += "moves|" + joinMoves(route.moves) + nl;
+	if(route.kit != "")
+		text += "class|" + route.kit + nl;
+	if(isDefined(route.frameTime))
+		text += "frame|" + route.frameTime + nl;
+	if(route.movesKnown)
+		text += "moves|" + joinMoves(route.moves) + nl;
 	text += "splits|" + joinSplits(route.splits) + nl;
 	fileWrite(file, text, "write");
 
@@ -353,6 +361,8 @@ readRouteFile(file)
 	route.bots = [];
 	route.times = [];
 	route.splits = [];
+	route.kit = "";
+	route.movesKnown = true;
 
 	lines = strTok(text, "\r\n");
 	for(i = 0; i < lines.size; i++)
@@ -399,6 +409,16 @@ readRouteFile(file)
 				if(parts.size >= 4)
 					route.times[route.times.size] = newTime(int(parts[1]), parts[2], parts[3]);
 				break;
+			case "class":
+				if(freestyle\_fs_class::valid(parts[1]))
+					route.kit = parts[1];
+				else
+					logPrint("freestyle: " + file + " has a class that this game doesn't know\n");
+				break;
+			case "frame":
+				if(int(parts[1]) >= 1)
+					route.frameTime = int(parts[1]);
+				break;
 			case "moves":
 				// Long falls were a move once.
 				route.moves = [];
@@ -425,6 +445,7 @@ readRouteFile(file)
 	if(!isDefined(route.moves))
 	{
 		route.moves = [];
+		route.movesKnown = false;
 		for(i = 0; i < route.bots.size; i++)
 		{
 			if(route.bots[i].jump)
@@ -607,6 +628,14 @@ menu(response)
 		case "leave":
 			self leave();
 			break;
+		case "class":
+			if(self canStart())
+				self freestyle\_fs_class::pick();
+			break;
+		case "usual":
+			if(self canStart())
+				self freestyle\_fs_class::use("");
+			break;
 		case "record":
 			if(!self canStart())
 				break;
@@ -671,7 +700,10 @@ optionsFile()
 
 saveOptions()
 {
-	fileWrite(self optionsFile(), "options|" + self.fs.ghost + " " + self.fs.line + " " + self.fsKeys.on + "\n", "write");
+	class = self.fsClass;
+	if(class == "")
+		class = "usual";
+	fileWrite(self optionsFile(), "options|" + self.fs.ghost + " " + self.fs.line + " " + self.fsKeys.on + " " + class + "\n", "write");
 }
 
 loadOptions()
@@ -692,6 +724,8 @@ loadOptions()
 	self.fs.ghost = int(tokens[0]) == 1;
 	self.fs.line = int(tokens[1]) == 1;
 	self.fsKeys.on = int(tokens[2]) == 1;
+	if(tokens.size > 3 && isDefined(level.classMap[tokens[3]]))
+		self.fsClass = tokens[3];
 }
 
 updateDvars()
@@ -712,6 +746,8 @@ updateDvars()
 			mine = "^2" + timeText(time.ms);
 		author = "^2" + timeText(route.authorTime) + "^7 " + route.author;
 		moves = movesText(route.moves);
+		if(isDefined(route.frameTime))
+			author += ", ^3" + freestyle\_fs_rules::fpsText(route.frameTime) + " fps";
 	}
 
 	self setClientDvars("ui_fs_route", name, "ui_fs_best", best, "ui_fs_mine", mine, "ui_fs_author", author, "ui_fs_moves", moves);
@@ -825,6 +861,7 @@ race(route)
 	self addRouteBots(route);
 	self toStart(route.start);
 	self.fs.state = "ready";
+	self freestyle\_fs_rules::ready();
 	self showState();
 	if(self.fs.ghost)
 		self freestyle\_fs_ghost::ready(route.run);
@@ -837,6 +874,7 @@ toStart(start)
 	self setOrigin(start.origin);
 	self setPlayerAngles((start.pitch, start.yaw, 0));
 	self.fs.previous = undefined;
+	self freestyle\_fs_class::refill();
 	self freestyle\_fs_flow::startOver();
 }
 
@@ -1130,6 +1168,9 @@ save()
 	route.finish = finish;
 	route.authorTime = ms;
 	route.moves = f.moves;
+	route.movesKnown = true;
+	route.kit = self.fsKit;
+	route.frameTime = self.fsRules.fastest;
 	route.gates = [];
 	route.splits = [];
 	for(i = 0; i < f.gates.size; i++)
@@ -1296,6 +1337,7 @@ waitForStart(before)
 		if(f.ghost)
 			self thread freestyle\_fs_ghost::play(f.route.run);
 	}
+	self freestyle\_fs_rules::began();
 	self showState();
 }
 
@@ -1402,6 +1444,13 @@ finished(route, ms)
 	f.finishTime = ms;
 	self freestyle\_fs_ghost::stop();
 	self showState();
+
+	why = self freestyle\_fs_rules::verdict(route);
+	if(isDefined(why))
+	{
+		self iPrintlnBold("^3" + timeText(ms) + "^7 ^1doesn't count^7: " + why);
+		return;
+	}
 
 	record = route.times[0];
 	delta = ms - record.ms;
@@ -1511,6 +1560,8 @@ showState()
 			break;
 		case "run":
 			hud["state"] setText("Race");
+			if(isDefined(self.fsRules.why))
+				hud["state"] setText("Race, ^1doesn't count");
 			// It can't start at 0. This is about when they left the start.
 			hud["time"] setTenthsTimerUp(0.05);
 			break;

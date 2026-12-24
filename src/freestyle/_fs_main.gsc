@@ -9,7 +9,8 @@
 //   actionslot 3 (3)   back to the start, and while recording that starts the
 //                      recording over
 //
-// fs_weapons: what everyone has, without "_mp", the last one in hand
+// fs_weapons: what everyone has who didn't pick a class, without "_mp", the last
+// one in hand
 // fs_shotgun: comes with shotgun jump bots, and with routes that have such a jump
 // fs_bounces: 1 turns bounces on (bg_bounces), 0 leaves them alone
 // fs_rocketjump: the same for rocket jumps (bg_rocketJump)
@@ -57,6 +58,8 @@ init()
 	level.fsGameDamage = level.callbackPlayerDamage;
 	level.callbackPlayerDamage = ::onPlayerDamage;
 
+	freestyle\_fs_class::init();
+	freestyle\_fs_rules::init();
 	freestyle\_fs_bots::init();
 	freestyle\_fs_ghost::init();
 	freestyle\_fs_path::init();
@@ -68,8 +71,8 @@ init()
 	level thread onPlayerConnect();
 }
 
-// Everyone has the same weapons, so whoever picks a team spawns right away
-// instead of picking a class. The bots do that themselves.
+// Whoever picks a team spawns right away instead of picking a class first. They
+// can do that from the menu. The bots spawn themselves.
 joinAllies()
 {
 	self [[level.fsGameAllies]]();
@@ -112,7 +115,11 @@ onPlayerConnect()
 		player freestyle\_fs_routes::setupPlayer();
 		player freestyle\_fs_flow::setupPlayer();
 		player freestyle\_fs_keys::setupPlayer();
+		player.fsClass = "";
+		player.fsKit = "";
 		player freestyle\_fs_routes::loadOptions();
+		player freestyle\_fs_class::refresh();
+		player freestyle\_fs_rules::setupPlayer();
 		player thread onMenuResponse();
 		player thread watchKey("fs_key1", "+actionslot 1");
 		player thread watchKey("fs_key2", "+actionslot 2");
@@ -134,7 +141,9 @@ onMenuResponse()
 	for(;;)
 	{
 		self waittill("menuresponse", menu, response);
-		if(menu == "fs" || menu == "fs_bots" || menu == "fs_options")
+		if(freestyle\_fs_rules::isAnswer(response))
+			self freestyle\_fs_rules::answer(response);
+		else if(menu == "fs" || menu == "fs_bots" || menu == "fs_options")
 			self freestyle\_fs_routes::menu(response);
 		else if(menu == "fs_map")
 			self freestyle\_fs_map::menu(response);
@@ -151,6 +160,9 @@ watchKey(key, command)
 	{
 		self waittill(key);
 		if(!isAlive(self))
+			continue;
+
+		if(key == "fs_key3" && freestyle\_fs_class::hasSecondBarrel(self getCurrentWeapon()))
 			continue;
 
 		// These keys don't get here while the map menu is open.
@@ -177,6 +189,9 @@ onPlayerSpawned()
 		self freestyle\_fs_routes::createHud();
 		self freestyle\_fs_keys::createHud();
 		self freestyle\_fs_flow::startOver();
+		self.fsKit = "";
+		self.fsWeapons = undefined;
+		self freestyle\_fs_class::refresh();
 		self thread loadout();
 		self thread track();
 		self thread freestyle\_fs_routes::afterSpawn();
@@ -204,6 +219,7 @@ track()
 	{
 		if(!self freestyle\_fs_fly::flying())
 		{
+			self freestyle\_fs_rules::update();
 			self freestyle\_fs_routes::update();
 			self freestyle\_fs_flow::update();
 			self freestyle\_fs_keys::update();
@@ -223,7 +239,8 @@ onChangedKit()
 	for(;;)
 	{
 		self waittill("changed_kit");
-		self thread loadout();
+		if(!isDefined(self.fsGiving))
+			self thread loadout();
 	}
 }
 
@@ -238,16 +255,34 @@ loadout()
 	// After the game has given the class.
 	wait 0.05;
 
-	// It has night vision on the key of our menu.
+	kit = self freestyle\_fs_class::wanted();
+	if(kit != "")
+	{
+		self freestyle\_fs_class::give(kit);
+		self.fsKitWeapons = [];
+		self.fsKitWeapons[0] = self.primaryWeapon;
+		if(self.secondaryWeapon != "none")
+			self.fsKitWeapons[1] = self.secondaryWeapon;
+		self.fsWeapons = self.fsKitWeapons;
+	}
+	else
+	{
+		// Back to what every life begins with, for how fast they walk.
+		if(self.fsKit != "")
+			self freestyle\_fs_class::giveClass("class0");
+
+		self maps\mp\_utility::_clearPerks();
+		self maps\mp\perks\_perks::givePerk("specialty_marathon");
+		self maps\mp\perks\_perks::givePerk("specialty_fastreload");
+		self maps\mp\perks\_perks::givePerk("specialty_extendedmelee");
+
+		self takeAllWeapons();
+		self.fsWeapons = [];
+	}
+	self.fsKit = kit;
+
+	// The class has night vision on the key of our menu.
 	self maps\mp\_utility::_setActionSlot(1, "");
-
-	self maps\mp\_utility::_clearPerks();
-	self maps\mp\perks\_perks::givePerk("specialty_marathon");
-	self maps\mp\perks\_perks::givePerk("specialty_fastreload");
-	self maps\mp\perks\_perks::givePerk("specialty_extendedmelee");
-
-	self takeAllWeapons();
-	self.fsWeapons = [];
 	self updateWeapons();
 
 	// It never runs out.
@@ -256,6 +291,8 @@ loadout()
 		weapon = self getCurrentWeapon();
 		if(has(self.fsWeapons, weapon))
 			self giveMaxAmmo(weapon);
+		if(self.fs.state == "off" || self.fs.state == "done")
+			self freestyle\_fs_class::refill();
 		wait 1;
 	}
 }
@@ -270,11 +307,13 @@ has(list, item)
 	return false;
 }
 
-// What the player should have now: the usual weapons, what the route needs, and
-// the shotgun with a shotgun jump bot of their own.
+// What the player should have now: those of the class or the usual ones, what the
+// route needs, and the shotgun with a shotgun jump bot of their own.
 neededWeapons()
 {
 	needed = level.fsWeapons;
+	if(self.fsKit != "")
+		needed = self.fsKitWeapons;
 
 	shotgun = self freestyle\_fs_bots::ownsJumpBot();
 	route = self.fs.route;
@@ -282,13 +321,18 @@ neededWeapons()
 	{
 		if(has(route.moves, "shotgun"))
 			shotgun = true;
-		if(has(route.moves, "rpg") && !has(needed, "rpg_mp"))
+		if(self.fsKit == "" && has(route.moves, "rpg") && !has(needed, "rpg_mp"))
 			needed[needed.size] = "rpg_mp";
-		if(has(route.moves, "knife") && !has(needed, "beretta_tactical_mp"))
+		if(self.fsKit == "" && has(route.moves, "knife") && !has(needed, "beretta_tactical_mp"))
 			needed[needed.size] = "beretta_tactical_mp";
 	}
 
-	if(shotgun && !has(needed, level.fsShotgun))
+	for(i = 0; i < needed.size; i++)
+	{
+		if(weaponClass(needed[i]) == "spread")
+			shotgun = false;
+	}
+	if(shotgun)
 		needed[needed.size] = level.fsShotgun;
 	return needed;
 }
@@ -298,6 +342,12 @@ updateWeapons()
 	// Before the first loadout() there is nothing to change.
 	if(!isAlive(self) || !isDefined(self.fsWeapons))
 		return;
+
+	if(self freestyle\_fs_class::wanted() != self.fsKit)
+	{
+		self thread loadout();
+		return;
+	}
 
 	needed = self neededWeapons();
 	for(i = 0; i < self.fsWeapons.size; i++)
@@ -315,6 +365,8 @@ updateWeapons()
 	}
 
 	hand = level.fsWeapons[level.fsWeapons.size - 1];
+	if(self.fsKit != "")
+		hand = self.fsKitWeapons[0];
 	if(self.fsWeapons.size == 0)
 		self setSpawnWeapon(hand);
 	if(!has(needed, self getCurrentWeapon()))

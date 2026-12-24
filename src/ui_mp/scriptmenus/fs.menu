@@ -3,7 +3,7 @@
 	menuDef
 	{
 		name "fs"
-		rect 6 154 250 244 1 1
+		rect 6 130 250 292 1 1
 		style 1
 		focuscolor 1 1 1 1
 		popup
@@ -54,6 +54,16 @@
 			scriptMenuResponse "bots";
 			close self;
 		}
+		execKey "6"
+		{
+			scriptMenuResponse "class";
+			close self;
+		}
+		execKey "7"
+		{
+			scriptMenuResponse "usual";
+			close self;
+		}
 		execKey "o"
 		{
 			setLocalVarBool ui_fs_alone 1;
@@ -72,7 +82,7 @@
 		}
 		itemDef
 		{
-			rect -4 -4 250 244 0 0
+			rect -4 -4 250 292 0 0
 			type 1
 			visible 1
 			action
@@ -81,7 +91,7 @@
 		}
 		itemDef
 		{
-			rect -2 -2 254 248 1 1
+			rect -2 -2 254 296 1 1
 			style 3
 			decoration
 			border 1
@@ -93,7 +103,7 @@
 		}
 		itemDef
 		{
-			rect 0 0 250 244 1 1
+			rect 0 0 250 292 1 1
 			style 3
 			decoration
 			visible 1
@@ -158,14 +168,14 @@
 		}
 		itemDef
 		{
-			rect 16 108 0 0 0 0
+			rect 16 100 0 0 0 0
 			decoration
 			visible 1
 			textaligny 8
 			textscale 0.375
 			textstyle 3
 			textfont 1
-			text "M. Pick a route on the map"
+			exp text ( "Moves: " + dvarString( "ui_fs_moves" ) )
 		}
 		itemDef
 		{
@@ -176,7 +186,7 @@
 			textscale 0.375
 			textstyle 3
 			textfont 1
-			text "1. Race this route"
+			text "M. Pick a route on the map"
 		}
 		itemDef
 		{
@@ -187,7 +197,7 @@
 			textscale 0.375
 			textstyle 3
 			textfont 1
-			text "2. Record a route from here"
+			text "1. Race this route"
 		}
 		itemDef
 		{
@@ -198,7 +208,7 @@
 			textscale 0.375
 			textstyle 3
 			textfont 1
-			text "3. Set practice spot here"
+			text "2. Record a route from here"
 		}
 		itemDef
 		{
@@ -209,7 +219,7 @@
 			textscale 0.375
 			textstyle 3
 			textfont 1
-			text "4. Leave the route"
+			text "3. Set practice spot here"
 		}
 		itemDef
 		{
@@ -220,7 +230,7 @@
 			textscale 0.375
 			textstyle 3
 			textfont 1
-			text "5. Bots"
+			text "4. Leave the route"
 		}
 		itemDef
 		{
@@ -231,11 +241,44 @@
 			textscale 0.375
 			textstyle 3
 			textfont 1
-			text "O. Options"
+			text "5. Bots"
 		}
 		itemDef
 		{
 			rect 16 220 0 0 0 0
+			decoration
+			visible 1
+			textaligny 8
+			textscale 0.375
+			textstyle 3
+			textfont 1
+			text "6. Pick a class"
+		}
+		itemDef
+		{
+			rect 16 236 0 0 0 0
+			decoration
+			visible 1
+			textaligny 8
+			textscale 0.375
+			textstyle 3
+			textfont 1
+			text "7. Back to the usual weapons"
+		}
+		itemDef
+		{
+			rect 16 252 0 0 0 0
+			decoration
+			visible 1
+			textaligny 8
+			textscale 0.375
+			textstyle 3
+			textfont 1
+			text "O. Options"
+		}
+		itemDef
+		{
+			rect 16 268 0 0 0 0
 			decoration
 			visible 1
 			textaligny 8

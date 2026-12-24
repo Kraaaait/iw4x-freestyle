@@ -1,4 +1,5 @@
-# Writes fs.menu and fs_bots.menu, the menu on action slot 1 and its bots page.
+# Writes fs.menu and fs_bots.menu, the menu on action slot 1 and its bots page, and
+# fs_fps.menu, which tells the server com_maxfps.
 import os
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "ui_mp", "scriptmenus")
@@ -52,9 +53,32 @@ def menu(name,title,about,rows,keys,info=()):
 {k}'''+''.join(o)+'\t}\n}\n'
     open(os.path.join(OUT, name + '.menu'),'w',newline='\n').write(t)
 menu('fs','Freestyle','the menu, on action slot 1.',
- ['M. Pick a route on the map','1. Race this route','2. Record a route from here','3. Set practice spot here','4. Leave the route','5. Bots','O. Options'],
- [('m','map',1),('1','race',1),('2','record',1),('3','spot',1),('4','leave',1),('5','bots',1),('o','options',1)],
- [('Route','ui_fs_route'),('Author time','ui_fs_author'),('Best','ui_fs_best'),('Yours','ui_fs_mine')])
+ ['M. Pick a route on the map','1. Race this route','2. Record a route from here','3. Set practice spot here','4. Leave the route','5. Bots','6. Pick a class','7. Back to the usual weapons','O. Options'],
+ [('m','map',1),('1','race',1),('2','record',1),('3','spot',1),('4','leave',1),('5','bots',1),('6','class',1),('7','usual',1),('o','options',1)],
+ [('Route','ui_fs_route'),('Author time','ui_fs_author'),('Best','ui_fs_best'),('Yours','ui_fs_mine'),('Moves','ui_fs_moves')])
 menu('fs_bots','Bots','the bots, from the menu.',
  ['1. Shotgun jump bot at the crosshair','2. Enemy bot at the crosshair','3. Remove the bot at the crosshair'],
  [('1','jumpbot',0),('2','enemybot',0),('3','removebot',0)])
+
+# com_maxfps in whole milliseconds a frame, like frameTime() in _fs_rules.gsc
+def fps(t):
+    o=[t+'if ( dvarInt( "com_maxfps" ) <= 0 || dvarInt( "com_maxfps" ) > 500 )\n'+t+'{\n'+t+'\tscriptMenuResponse "fps1";\n'+t+'}\n']
+    for m in range(2,21):
+        low='' if m==20 else f' && dvarInt( "com_maxfps" ) > {1000//(m+1)}'
+        o.append(t+f'if ( dvarInt( "com_maxfps" ) {"> 0 && dvarInt( " + chr(34) + "com_maxfps" + chr(34) + " ) " if m==20 else ""}<= {1000//m}{low} )\n'+t+'{\n'+t+f'\tscriptMenuResponse "fps{m}";\n'+t+'}\n')
+    return ''.join(o)
+
+open(os.path.join(OUT, 'fs_fps.menu'),'w',newline='\n').write("""// Freestyle for IW4x: tells the server com_maxfps, as milliseconds a frame, and
+// closes again before anyone sees it. The game's own perk_display is like this.
+{
+	menuDef
+	{
+		name "fs_fps"
+		rect 0 0 640 1 1 0
+		onOpen
+		{
+"""+fps('\t\t\t')+"""			close self;
+		}
+	}
+}
+""")

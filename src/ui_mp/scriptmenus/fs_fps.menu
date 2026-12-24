@@ -1,0 +1,93 @@
+// Freestyle for IW4x: tells the server com_maxfps, as milliseconds a frame, and
+// closes again before anyone sees it. The game's own perk_display is like this.
+{
+	menuDef
+	{
+		name "fs_fps"
+		rect 0 0 640 1 1 0
+		onOpen
+		{
+			if ( dvarInt( "com_maxfps" ) <= 0 || dvarInt( "com_maxfps" ) > 500 )
+			{
+				scriptMenuResponse "fps1";
+			}
+			if ( dvarInt( "com_maxfps" ) <= 500 && dvarInt( "com_maxfps" ) > 333 )
+			{
+				scriptMenuResponse "fps2";
+			}
+			if ( dvarInt( "com_maxfps" ) <= 333 && dvarInt( "com_maxfps" ) > 250 )
+			{
+				scriptMenuResponse "fps3";
+			}
+			if ( dvarInt( "com_maxfps" ) <= 250 && dvarInt( "com_maxfps" ) > 200 )
+			{
+				scriptMenuResponse "fps4";
+			}
+			if ( dvarInt( "com_maxfps" ) <= 200 && dvarInt( "com_maxfps" ) > 166 )
+			{
+				scriptMenuResponse "fps5";
+			}
+			if ( dvarInt( "com_maxfps" ) <= 166 && dvarInt( "com_maxfps" ) > 142 )
+			{
+				scriptMenuResponse "fps6";
+			}
+			if ( dvarInt( "com_maxfps" ) <= 142 && dvarInt( "com_maxfps" ) > 125 )
+			{
+				scriptMenuResponse "fps7";
+			}
+			if ( dvarInt( "com_maxfps" ) <= 125 && dvarInt( "com_maxfps" ) > 111 )
+			{
+				scriptMenuResponse "fps8";
+			}
+			if ( dvarInt( "com_maxfps" ) <= 111 && dvarInt( "com_maxfps" ) > 100 )
+			{
+				scriptMenuResponse "fps9";
+			}
+			if ( dvarInt( "com_maxfps" ) <= 100 && dvarInt( "com_maxfps" ) > 90 )
+			{
+				scriptMenuResponse "fps10";
+			}
+			if ( dvarInt( "com_maxfps" ) <= 90 && dvarInt( "com_maxfps" ) > 83 )
+			{
+				scriptMenuResponse "fps11";
+			}
+			if ( dvarInt( "com_maxfps" ) <= 83 && dvarInt( "com_maxfps" ) > 76 )
+			{
+				scriptMenuResponse "fps12";
+			}
+			if ( dvarInt( "com_maxfps" ) <= 76 && dvarInt( "com_maxfps" ) > 71 )
+			{
+				scriptMenuResponse "fps13";
+			}
+			if ( dvarInt( "com_maxfps" ) <= 71 && dvarInt( "com_maxfps" ) > 66 )
+			{
+				scriptMenuResponse "fps14";
+			}
+			if ( dvarInt( "com_maxfps" ) <= 66 && dvarInt( "com_maxfps" ) > 62 )
+			{
+				scriptMenuResponse "fps15";
+			}
+			if ( dvarInt( "com_maxfps" ) <= 62 && dvarInt( "com_maxfps" ) > 58 )
+			{
+				scriptMenuResponse "fps16";
+			}
+			if ( dvarInt( "com_maxfps" ) <= 58 && dvarInt( "com_maxfps" ) > 55 )
+			{
+				scriptMenuResponse "fps17";
+			}
+			if ( dvarInt( "com_maxfps" ) <= 55 && dvarInt( "com_maxfps" ) > 52 )
+			{
+				scriptMenuResponse "fps18";
+			}
+			if ( dvarInt( "com_maxfps" ) <= 52 && dvarInt( "com_maxfps" ) > 50 )
+			{
+				scriptMenuResponse "fps19";
+			}
+			if ( dvarInt( "com_maxfps" ) > 0 && dvarInt( "com_maxfps" ) <= 50 )
+			{
+				scriptMenuResponse "fps20";
+			}
+			close self;
+		}
+	}
+}

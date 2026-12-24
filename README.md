@@ -9,6 +9,8 @@ A movement mod for Modern Warfare 2 on [IW4x](https://github.com/iw4x/iw4x-clien
 - **Route map.** All routes on a map of the level, in three lists: Official, Server and Mine. Hover a number to watch a flyover of the route, click it to race.
 - **Author times.** Every route keeps the time of its first recording as a time to beat. A finish counts when you stay up on it.
 - **Flow score.** Strafes, bounces, RPG jumps, shotgun jumps and knife lunges add points. Linking different moves raises the multiplier.
+- **Classes.** Pick any class of the game, your own ones too. A route keeps the whole class of its author, and everyone who races it gets that class.
+- **Fair runs.** A time only counts if your `com_maxfps` never was above that of the author, and a route without a bounce can't be done with one. Other runs go on as usual, without being saved.
 - **Bots.** Place enemy bots to lunge at, and shotgun jump bots that push you when you shoot them. They take no player slots, except on maps without care packages.
 - **Keys and speed** on screen.
 - Bounces and rocket jumps are on, falls don't hurt, ammo doesn't run out, and you spawn as soon as you pick a team.
@@ -29,7 +31,7 @@ You need the 64-bit version of IW4x.
 | Action slot 2 (5) | Back to the start | Finish and save |
 | Action slot 3 (3) | Back to the start | Start the recording over |
 
-The keys in brackets are the game's defaults. The ghost, the path line and the key display can be turned off under Options > Freestyle, or with O in the menu.
+The keys in brackets are the game's defaults. With a grenade launcher or a shotgun under your weapon, action slot 3 switches to that instead. The ghost, the path line and the key display can be turned off under Options > Freestyle, or with O in the menu.
 
 On the route map, 1, 2 and 3 switch lists and 0 deletes a route (you can delete your own, the host can delete any). The host can press F to make a route official.
 
@@ -37,7 +39,8 @@ On the route map, 1, 2 and 3 switch lists and 0 deletes a route (you can delete 
 
 | Dvar | Default | What it does |
 | --- | --- | --- |
-| `fs_weapons` | `rpg beretta_tactical` | Weapons everyone spawns with, the last one in hand |
+| `fs_weapons` | `rpg beretta_tactical` | Weapons of players who didn't pick a class, the last one in hand |
+| `fs_classes` | `1` | Players can pick a class; `0` leaves everyone with `fs_weapons` outside of routes |
 | `fs_shotgun` | `spas12` | Shotgun for routes and bots with shotgun jumps |
 | `fs_bounces` | `1` | Turns bounces on (`bg_bounces`); `0` leaves them alone |
 | `fs_rocketjump` | `1` | Turns rocket jumps on (`bg_rocketJump`); `0` leaves them alone |
@@ -51,12 +54,12 @@ Routes are text files in `mods/freestyle/scriptdata/freestyle/`:
 - `<map>_<number>.txt`: the server's own routes
 - `official/`: official routes, which you can share with the mod; racing never changes them
 - `official_times/`: this server's times on the official routes
-- `players/`: each player's options
+- `players/`: each player's options and class
 
 ## Source
 
 - `src/`: the scripts and menus that go into `z_freestyle.iwd`
-- `tools/`: Python scripts that write `fs.menu`, `fs_bots.menu` and `fs_map.menu`; edit these instead of the menus
+- `tools/`: Python scripts that write `fs.menu`, `fs_bots.menu`, `fs_fps.menu` and `fs_map.menu`; edit these instead of the menus
 - `effects/`: the green line, built into `mod.ff`
 
 `effects/mod.ff` is already built. You only need this to change the line:

@@ -26,6 +26,7 @@ clear()
 	f.last = 0;
 	f.push = undefined;
 	f.pushTime = 0;
+	f.hitTime = 0;
 	f.ground = true;
 	f.velocity = undefined;
 }
@@ -96,6 +97,8 @@ move(kind, points)
 
 	f.moves[kind]++;
 	self freestyle\_fs_routes::used(kind);
+	if(kind == "bounce")
+		self freestyle\_fs_rules::bounced();
 	f.points += int(points * f.multiplier);
 	f.last = getTime();
 	self showScore(moveName(kind));
@@ -106,6 +109,7 @@ move(kind, points)
 pushed(kind)
 {
 	f = self.fsFlow;
+	f.hitTime = getTime();
 	if(isDefined(f.push) || getTime() - f.pushTime < 400)
 		return;
 
@@ -141,8 +145,7 @@ update()
 		}
 		else if(!f.ground)
 		{
-			// Pushes throw the player up as well.
-			if(!ground && f.velocity[2] < -100 && v[2] > 100 && now - f.pushTime > 300)
+			if(!ground && now - f.hitTime > 300 && self isBounce(f.velocity, v))
 				self move("bounce");
 
 			if(ground)
@@ -155,6 +158,25 @@ update()
 
 	if(f.points > 0 && ground && now - f.last > 2000)
 		self bank();
+}
+
+// Whether a slope threw the player back up between two frames. A bounce keeps
+// about all of the speed, which a landing with a jump right after it doesn't, and
+// a lunge or a mantle has a speed of its own.
+isBounce(before, after)
+{
+	if(before[2] >= -100 || after[2] <= 100 || self isMantling())
+		return false;
+
+	speed = length(before);
+	if(length(after) < speed * 0.7 || length(after) > speed * 1.2 + 100)
+		return false;
+
+	// A jump from flat ground right after landing on it can keep the speed too. It
+	// can't be faster than this upwards, and it takes the key.
+	jump = self.fsKeys.jumpTime;
+	pressed = self.fsKeys.jump || (isDefined(jump) && getTime() - jump < 200);
+	return !pressed || after[2] > 260;
 }
 
 landed(now)
