@@ -30,8 +30,9 @@ You need the 64-bit version of IW4x.
 | Action slot 1 (N) | Menu | Set a checkpoint |
 | Action slot 2 (5) | Back to the start | Finish and save |
 | Action slot 3 (3) | Back to the start | Start the recording over |
+| Action slot 4 (4) | Back to the last checkpoint | Back to the last checkpoint |
 
-The keys in brackets are the game's defaults. With a grenade launcher or a shotgun under your weapon, action slot 3 switches to that instead. The ghost, the path line and the key display can be turned off under Options > Freestyle, or with O in the menu.
+The keys in brackets are the game's defaults. Going back to a checkpoint gives you the direction and speed you had there. A recording goes on as if what came after the checkpoint never happened; in a race the clock keeps running. With a grenade launcher or a shotgun under your weapon, action slot 3 switches to that instead. The ghost, the path line and the key display can be turned off under Options > Freestyle, or with O in the menu.
 
 On the route map, 1, 2 and 3 switch lists and 0 deletes a route (you can delete your own, the host can delete any). The host can press F to make a route official.
 

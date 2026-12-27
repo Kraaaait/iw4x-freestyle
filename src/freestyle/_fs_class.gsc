@@ -257,6 +257,30 @@ refill()
 	self setWeaponAmmoClip(self.fsOffhand + "_mp", amount);
 }
 
+// How many of them are left, for who goes back to a checkpoint.
+grenades()
+{
+	left = [];
+	if(self.fsKit == "")
+		return left;
+
+	if(isSubStr(self.fsEquipment, "_mp") && self hasWeapon(self.fsEquipment))
+		left[self.fsEquipment] = self getWeaponAmmoClip(self.fsEquipment);
+	if(self.fsOffhand != "none" && self hasWeapon(self.fsOffhand + "_mp"))
+		left[self.fsOffhand + "_mp"] = self getWeaponAmmoClip(self.fsOffhand + "_mp");
+	return left;
+}
+
+setGrenades(left)
+{
+	names = getArrayKeys(left);
+	for(i = 0; i < names.size; i++)
+	{
+		if(self hasWeapon(names[i]))
+			self setWeaponAmmoClip(names[i], left[names[i]]);
+	}
+}
+
 // Whether the weapon has a grenade launcher or a shotgun under it, which are on
 // the key that goes back to the start.
 hasSecondBarrel(weapon)

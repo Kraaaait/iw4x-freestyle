@@ -8,6 +8,7 @@
 //                      without one; the finish while recording
 //   actionslot 3 (3)   back to the start, and while recording that starts the
 //                      recording over
+//   actionslot 4 (4)   back to the last checkpoint, or to the start without one
 //
 // fs_weapons: what everyone has who didn't pick a class, without "_mp", the last
 // one in hand
@@ -124,6 +125,7 @@ onPlayerConnect()
 		player thread watchKey("fs_key1", "+actionslot 1");
 		player thread watchKey("fs_key2", "+actionslot 2");
 		player thread watchKey("fs_key3", "+actionslot 3");
+		player thread watchKey("fs_key4", "+actionslot 4");
 		player thread onChangedKit();
 		player thread onPlayerSpawned();
 		player thread freestyle\_fs_routes::watchSpectate();
@@ -172,6 +174,8 @@ watchKey(key, command)
 			self freestyle\_fs_routes::finishOrRetry();
 		else if(key == "fs_key3")
 			self freestyle\_fs_routes::retry();
+		else if(key == "fs_key4")
+			self freestyle\_fs_routes::toCheckpoint();
 		else if(self freestyle\_fs_routes::recording())
 			self freestyle\_fs_routes::addGate();
 		else

@@ -10,6 +10,10 @@
 // all checkpoints, in their order, and only for who stays up there: a moment
 // after they touched it they have to stand at its height, or jump on from it.
 //
+// Players can go back to their last checkpoint, with the direction and the speed
+// they had there. A recording goes on as if what came after it never happened. In
+// a race the clock keeps running, so those runs still count.
+//
 // The class of the author is part of the route, and so is their com_maxfps: see
 // _fs_class.gsc and _fs_rules.gsc.
 //
@@ -903,6 +907,55 @@ retry()
 		self toStart(self.fs.spot);
 }
 
+// What it takes to go on from here later.
+hereAsMark()
+{
+	f = self.fs;
+	mark = spawnStruct();
+	mark.origin = self.origin;
+	mark.angles = self getPlayerAngles();
+	mark.velocity = self getVelocity();
+	mark.time = getTime() - f.startTime;
+	mark.frames = f.frames.size;
+	mark.moves = f.moves;
+	mark.fastest = self.fsRules.fastest;
+	mark.grenades = self freestyle\_fs_class::grenades();
+	return mark;
+}
+
+toCheckpoint()
+{
+	f = self.fs;
+	if((f.state != "run" && f.state != "record") || !isDefined(f.mark))
+	{
+		self retry();
+		return;
+	}
+
+	mark = f.mark;
+	if(f.state == "record")
+	{
+		frames = [];
+		for(i = 0; i < mark.frames; i++)
+			frames[i] = f.frames[i];
+		f.frames = frames;
+		f.frameTime = getTime();
+		f.startTime = getTime() - mark.time;
+		f.moves = mark.moves;
+		self.fsRules.fastest = mark.fastest;
+		self freestyle\_fs_rules::ask();
+	}
+
+	f.landing = undefined;
+	f.previous = undefined;
+	self setOrigin(mark.origin);
+	self setPlayerAngles(mark.angles);
+	self setVelocity(mark.velocity);
+	self freestyle\_fs_class::setGrenades(mark.grenades);
+	self freestyle\_fs_flow::startOver();
+	self showState();
+}
+
 // Stops a run or a recording. The player stays on the route.
 cancel(why)
 {
@@ -1043,7 +1096,8 @@ arm()
 	self.fs.state = "armed";
 	self showState();
 	self iPrintlnBold("Recording starts when you ^2move");
-	self iPrintlnBold("[{+actionslot 1}] checkpoint   [{+actionslot 2}] finish   [{+actionslot 3}] retry");
+	self iPrintlnBold("[{+actionslot 1}] checkpoint   [{+actionslot 2}] finish");
+	self iPrintlnBold("[{+actionslot 4}] back to the checkpoint   [{+actionslot 3}] start over");
 }
 
 recording()
@@ -1085,6 +1139,7 @@ addGate()
 	f.gates[f.gates.size] = self.origin;
 	self addFrame();
 	f.splits[f.splits.size] = self gateTime();
+	f.mark = self hereAsMark();
 	self showGates();
 	self playLocalSound("mouse_click");
 }
@@ -1326,6 +1381,7 @@ waitForStart(before)
 	f.splits = [];
 	f.moves = [];
 	f.next = 0;
+	f.mark = undefined;
 	f.landing = undefined;
 	self addFrame();
 
@@ -1351,6 +1407,9 @@ checkGate(before)
 	enter = enterFraction(before, self.origin, f.route.gates[i], level.fsGateRadius);
 	f.splits[i] = getTime() - f.startTime - 50 + int(50 * enter);
 	f.next++;
+	f.mark = self hereAsMark();
+	if(i == 0)
+		self iPrintln("[{+actionslot 4}] takes you back to the last ^2checkpoint");
 	if(isDefined(f.route.splits[i]))
 		self showSplit(f.splits[i] - f.route.splits[i]);
 	self showGates();
@@ -1562,12 +1621,11 @@ showState()
 			hud["state"] setText("Race");
 			if(isDefined(self.fsRules.why))
 				hud["state"] setText("Race, ^1doesn't count");
-			// It can't start at 0. This is about when they left the start.
-			hud["time"] setTenthsTimerUp(0.05);
+			hud["time"] setTenthsTimerUp(self startedAt());
 			break;
 		case "record":
-			hud["state"] setText("Recording   [{+actionslot 3}] retry");
-			hud["time"] setTenthsTimerUp(0.05);
+			hud["state"] setText("Recording   [{+actionslot 4}] checkpoint   [{+actionslot 3}] start over");
+			hud["time"] setTenthsTimerUp(self startedAt());
 			break;
 		case "done":
 			hud["state"] setText("[{+actionslot 2}] Start again");
@@ -1579,6 +1637,12 @@ showState()
 			break;
 	}
 	self showGates();
+}
+
+// For timers that count up: when they started, in seconds from now.
+startedAt()
+{
+	return (self.fs.startTime - getTime()) / 1000;
 }
 
 showGates()
