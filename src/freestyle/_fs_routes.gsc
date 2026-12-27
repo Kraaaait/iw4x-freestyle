@@ -11,8 +11,9 @@
 // after they touched it they have to stand at its height, or jump on from it.
 //
 // Players can go back to their last checkpoint, with the direction and the speed
-// they had there. A recording goes on as if what came after it never happened. In
-// a race the clock keeps running, so those runs still count.
+// they had there. The clock keeps running, and every time is kept with how often
+// that happened. But the path of a run, for the line and the ghost, only has the
+// sections that worked. The same goes for its moves and its frame rate.
 //
 // The class of the author is part of the route, and so is their com_maxfps: see
 // _fs_class.gsc and _fs_rules.gsc.
@@ -46,11 +47,14 @@ init()
 	level.fsFinishLand = 600;
 	level.fsMaxRoutes = 32;
 	level.fsMaxGates = 30;
+	// How long the path of a run can take, and how long its clock can run.
 	level.fsMaxTime = 180000;
+	level.fsMaxClock = 3600000;
 	level.fsMaxBots = 6;
 
 	precacheShader("waypoint_target");
 	precacheString(&"Checkpoints: &&1");
+	precacheString(&"Respawns: &&1");
 	precacheString(&"x&&1");
 
 	level.fsRoutes = [];
@@ -131,7 +135,7 @@ writeRoute(file, route)
 	nl = "\n";
 
 	text = "freestyle|1" + nl;
-	text += "author|" + route.guid + "|" + route.author + "|" + route.authorTime + nl;
+	text += "author|" + route.guid + "|" + route.author + "|" + route.authorTime + "|" + route.authorRespawns + nl;
 	text += "start|" + packPlace(route.start.origin, route.start.yaw) + " " + packNumber(route.start.pitch) + nl;
 	text += "finish|" + packPlace(route.finish, 0) + nl;
 	for(i = 0; i < route.gates.size; i++)
@@ -139,7 +143,7 @@ writeRoute(file, route)
 	for(i = 0; i < route.bots.size; i++)
 		text += "bot|" + packPlace(route.bots[i].origin, route.bots[i].yaw) + " " + route.bots[i].jump + nl;
 	for(i = 0; i < route.times.size; i++)
-		text += "time|" + route.times[i].ms + "|" + route.times[i].guid + "|" + route.times[i].name + nl;
+		text += "time|" + route.times[i].ms + "|" + route.times[i].guid + "|" + route.times[i].name + "|" + route.times[i].respawns + nl;
 	if(route.kit != "")
 		text += "class|" + route.kit + nl;
 	if(isDefined(route.frameTime))
@@ -361,6 +365,7 @@ readRouteFile(file)
 		return undefined;
 
 	route = spawnStruct();
+	route.authorRespawns = 0;
 	route.gates = [];
 	route.bots = [];
 	route.times = [];
@@ -387,6 +392,8 @@ readRouteFile(file)
 				route.author = parts[2];
 				if(parts.size > 3)
 					route.authorTime = int(parts[3]);
+				if(parts.size > 4)
+					route.authorRespawns = int(parts[4]);
 				break;
 			case "start":
 				if(tokens.size < 5)
@@ -410,8 +417,12 @@ readRouteFile(file)
 				route.bots[route.bots.size] = bot;
 				break;
 			case "time":
-				if(parts.size >= 4)
-					route.times[route.times.size] = newTime(int(parts[1]), parts[2], parts[3]);
+				if(parts.size < 4)
+					break;
+				time = newTime(int(parts[1]), parts[2], parts[3], 0);
+				if(parts.size > 4)
+					time.respawns = int(parts[4]);
+				route.times[route.times.size] = time;
 				break;
 			case "class":
 				if(freestyle\_fs_class::valid(parts[1]))
@@ -461,12 +472,13 @@ readRouteFile(file)
 
 // Times
 
-newTime(ms, guid, name)
+newTime(ms, guid, name, respawns)
 {
 	time = spawnStruct();
 	time.ms = ms;
 	time.guid = guid;
 	time.name = name;
+	time.respawns = respawns;
 	return time;
 }
 
@@ -507,13 +519,23 @@ bestOf(route, guid)
 	return undefined;
 }
 
-// Milliseconds as "1:02.345".
 beatAuthor(route, guid)
 {
 	time = bestOf(route, guid);
 	return isDefined(time) && time.ms < route.authorTime;
 }
 
+// ", 2 respawns", or nothing without any.
+respawnsText(respawns)
+{
+	if(respawns == 0)
+		return "";
+	if(respawns == 1)
+		return ", 1 respawn";
+	return ", " + respawns + " respawns";
+}
+
+// Milliseconds as "1:02.345".
 timeText(ms)
 {
 	minutes = int(ms / 60000);
@@ -744,11 +766,11 @@ updateDvars()
 	if(isDefined(route))
 	{
 		name = "^2" + self numberOf(route) + "/" + self listOf(self.fs.list).size + "^7 by " + route.author;
-		best = "^2" + timeText(route.times[0].ms) + "^7 " + route.times[0].name;
+		best = "^2" + timeText(route.times[0].ms) + "^7 " + route.times[0].name + respawnsText(route.times[0].respawns);
 		time = bestOf(route, self getGuid());
 		if(isDefined(time))
-			mine = "^2" + timeText(time.ms);
-		author = "^2" + timeText(route.authorTime) + "^7 " + route.author;
+			mine = "^2" + timeText(time.ms) + "^7" + respawnsText(time.respawns);
+		author = "^2" + timeText(route.authorTime) + "^7 " + route.author + respawnsText(route.authorRespawns);
 		moves = movesText(route.moves);
 		if(isDefined(route.frameTime))
 			author += ", ^3" + freestyle\_fs_rules::fpsText(route.frameTime) + " fps";
@@ -915,10 +937,10 @@ hereAsMark()
 	mark.origin = self.origin;
 	mark.angles = self getPlayerAngles();
 	mark.velocity = self getVelocity();
-	mark.time = getTime() - f.startTime;
 	mark.frames = f.frames.size;
 	mark.moves = f.moves;
 	mark.fastest = self.fsRules.fastest;
+	mark.why = self.fsRules.why;
 	mark.grenades = self freestyle\_fs_class::grenades();
 	return mark;
 }
@@ -933,18 +955,27 @@ toCheckpoint()
 	}
 
 	mark = f.mark;
-	if(f.state == "record")
+	f.respawns++;
+
+	// Cuts the section that didn't work, but not the time it took.
+	frames = [];
+	for(i = 0; i < mark.frames; i++)
+		frames[i] = f.frames[i];
+	last = mark.frames - 1;
+	if(distance(frames[last].origin, mark.origin) > 1)
 	{
-		frames = [];
-		for(i = 0; i < mark.frames; i++)
-			frames[i] = f.frames[i];
-		f.frames = frames;
-		f.frameTime = getTime();
-		f.startTime = getTime() - mark.time;
-		f.moves = mark.moves;
-		self.fsRules.fastest = mark.fastest;
-		self freestyle\_fs_rules::ask();
+		last++;
+		frames[last] = spawnStruct();
+		frames[last].origin = mark.origin;
+		frames[last].yaw = angle180(mark.angles[1]);
 	}
+	frames[last].time = getTime() - f.startTime;
+	f.frames = frames;
+	f.frameTime = getTime();
+	f.moves = mark.moves;
+	self.fsRules.fastest = mark.fastest;
+	self.fsRules.why = mark.why;
+	self freestyle\_fs_rules::ask();
 
 	f.landing = undefined;
 	f.previous = undefined;
@@ -1222,6 +1253,7 @@ save()
 	route.start = f.start;
 	route.finish = finish;
 	route.authorTime = ms;
+	route.authorRespawns = f.respawns;
 	route.moves = f.moves;
 	route.movesKnown = true;
 	route.kit = self.fsKit;
@@ -1243,7 +1275,7 @@ save()
 	route.run = packRun(frames);
 	f.frames = undefined;
 	route.times = [];
-	route.times[0] = newTime(ms, route.guid, route.author);
+	route.times[0] = newTime(ms, route.guid, route.author, f.respawns);
 
 	route.bots = [];
 	bots = level.fsBots;
@@ -1276,7 +1308,7 @@ save()
 	self freestyle\_fs_main::updateWeapons();
 	self showState();
 	self updateDvars();
-	self iPrintlnBold("Route saved: ^2" + timeText(ms));
+	self iPrintlnBold("Route saved: ^2" + timeText(ms) + "^7" + respawnsText(f.respawns));
 	self iPrintlnBold("[{+actionslot 2}] race it");
 }
 
@@ -1342,9 +1374,15 @@ update()
 		return;
 	}
 
-	if(getTime() - f.startTime > level.fsMaxTime)
+	// A frame is a tenth of a second.
+	if(f.frames.size * 100 > level.fsMaxTime)
 	{
-		self cancel("Runs can't take more than ^1" + int(level.fsMaxTime / 60000) + "^7 minutes");
+		self cancel("Runs can't take more than ^1" + int(level.fsMaxTime / 60000) + "^7 minutes without respawns");
+		return;
+	}
+	if(getTime() - f.startTime > level.fsMaxClock)
+	{
+		self cancel("Runs can't take more than ^1" + int(level.fsMaxClock / 60000) + "^7 minutes");
 		return;
 	}
 
@@ -1382,6 +1420,7 @@ waitForStart(before)
 	f.moves = [];
 	f.next = 0;
 	f.mark = undefined;
+	f.respawns = 0;
 	f.landing = undefined;
 	self addFrame();
 
@@ -1504,6 +1543,7 @@ finished(route, ms)
 	self freestyle\_fs_ghost::stop();
 	self showState();
 
+	respawns = respawnsText(f.respawns);
 	why = self freestyle\_fs_rules::verdict(route);
 	if(isDefined(why))
 	{
@@ -1516,9 +1556,9 @@ finished(route, ms)
 	guid = self getGuid();
 	if(ms < route.authorTime && guid != route.guid && !beatAuthor(route, guid))
 		self iPrintln("You beat the ^2author time^7 of " + timeText(route.authorTime));
-	if(!addTime(route, newTime(ms, guid, plainName(self.name))))
+	if(!addTime(route, newTime(ms, guid, plainName(self.name), f.respawns)))
 	{
-		self iPrintlnBold("^3" + timeText(ms) + "^7, your best is ^2" + timeText(bestOf(route, guid).ms));
+		self iPrintlnBold("^3" + timeText(ms) + "^7" + respawns + ", your best is ^2" + timeText(bestOf(route, guid).ms));
 		return;
 	}
 
@@ -1529,11 +1569,11 @@ finished(route, ms)
 		route.run = packRun(f.frames);
 		route.splits = f.splits;
 		route.beaten = route.list == "official";
-		iPrintln("^2" + self.name + "^7 has the record on ^2" + route.list + "^7 route ^2" + route.id + "^7: " + timeText(ms) + " (-" + timeText(0 - delta) + ")");
-		self iPrintlnBold("New record: ^2" + timeText(ms));
+		iPrintln("^2" + self.name + "^7 has the record on ^2" + route.list + "^7 route ^2" + route.id + "^7: " + timeText(ms) + " (-" + timeText(0 - delta) + ")" + respawns);
+		self iPrintlnBold("New record: ^2" + timeText(ms) + "^7" + respawns);
 	}
 	else
-		self iPrintlnBold("Your new best: ^2" + timeText(ms) + "^7 (+" + timeText(delta) + ")");
+		self iPrintlnBold("Your new best: ^2" + timeText(ms) + "^7 (+" + timeText(delta) + ")" + respawns);
 
 	// The best run too, even when only a time changed: it has to be in the file.
 	writeRoute(timesFileOf(route), route);
@@ -1570,6 +1610,9 @@ createHud()
 	hud["time"] = self hudElem(0, -100, 2);
 	hud["gates"] = self hudElem(0, -82, 1.3);
 	hud["gates"].label = &"Checkpoints: &&1";
+	hud["respawns"] = self hudElem(0, -134, 1.3);
+	hud["respawns"].label = &"Respawns: &&1";
+	hud["respawns"].alpha = 0;
 	hud["split"] = self hudElem(60, -100, 1.4);
 	hud["split"].alpha = 0;
 
@@ -1603,6 +1646,12 @@ showState()
 
 	hud["time"].alpha = 1;
 	hud["state"].alpha = 1;
+	hud["respawns"].alpha = 0;
+	if((self.fs.state == "run" || self.fs.state == "record") && self.fs.respawns > 0)
+	{
+		hud["respawns"].alpha = 1;
+		hud["respawns"] setValue(self.fs.respawns);
+	}
 	switch(self.fs.state)
 	{
 		case "off":
