@@ -32,7 +32,13 @@ You need the 64-bit version of IW4x.
 | Action slot 3 (3) | Back to the start | Start the recording over |
 | Action slot 4 (4) | Back to the last checkpoint | Back to the last checkpoint |
 
-The keys in brackets are the game's defaults. Going back to a checkpoint gives you the direction and speed you had there. The clock keeps running, and each time is saved with its number of respawns. The line and the ghost only show the sections that worked. With a grenade launcher or a shotgun under your weapon, action slot 3 switches to that instead. The ghost, the path line and the key display can be turned off under Options > Freestyle, or with O in the menu.
+The keys in brackets are the game's defaults. Going back to a checkpoint gives you the direction and speed you had there. The clock keeps running, and each time is saved with its number of respawns. The line and the ghost only show the sections that worked. With a grenade launcher or a shotgun under your weapon, action slot 3 switches to that instead.
+
+Under Options > Freestyle, or with O in the menu, you can:
+
+- turn off the ghost, the path line, and the keys and speed
+- show your speed as a number, or also as a graph of the last 6 seconds
+- hide the game's own HUD except the minimap ("Clean screen", on by default)
 
 On the route map, 1, 2 and 3 switch lists and 0 deletes a route (you can delete your own, the host can delete any). The host can press F to make a route official.
 
@@ -60,7 +66,7 @@ Routes are text files in `mods/freestyle/scriptdata/freestyle/`:
 ## Source
 
 - `src/`: the scripts and menus that go into `z_freestyle.iwd`
-- `tools/`: Python scripts that write `fs.menu`, `fs_bots.menu`, `fs_fps.menu` and `fs_map.menu`; edit these instead of the menus
+- `tools/`: Python scripts that write `fs.menu`, `fs_bots.menu`, `fs_fps.menu`, `fs_map.menu` and the HUD menus; edit these instead of the menus
 - `effects/`: the green line, built into `mod.ff`
 
 `effects/mod.ff` is already built. You only need this to change the line:
@@ -73,7 +79,9 @@ Routes are text files in `mods/freestyle/scriptdata/freestyle/`:
 
 Do whatever you want with it: the mod is in the public domain under the [Unlicense](LICENSE).
 
-Three files are based on other projects and stay under their license, [GPL-3.0](LICENSES/GPL-3.0.txt): `src/ui_mp/main_options.menu` and `src/ui_mp/scriptmenus/fs_options.menu` ([iw4x-rawfiles](https://github.com/iw4x/iw4x-rawfiles)), and `effects/oat-build.patch` ([OpenAssetTools](https://github.com/Laupetin/OpenAssetTools)).
+Five files are based on other projects and stay under their license, [GPL-3.0](LICENSES/GPL-3.0.txt): `src/ui_mp/main_options.menu`, `src/ui_mp/scriptmenus/fs_options.menu`, `src/ui_mp/dpad_hd.menu` and `src/ui_mp/hud_fullscreen.menu` ([iw4x-rawfiles](https://github.com/iw4x/iw4x-rawfiles)), and `effects/oat-build.patch` ([OpenAssetTools](https://github.com/Laupetin/OpenAssetTools)).
+
+The other HUD menus (`weaponbar`, `scorebar`, `xpbar`, `perks_info`, `dpad_sd` and `hold_breath_hint` in `src/ui_mp/`) are Modern Warfare 2's own with one condition added. They belong to the game's owners, and the Unlicense doesn't cover them.
 
 ---
 

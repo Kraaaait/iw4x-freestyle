@@ -1,7 +1,7 @@
 // Freestyle for IW4x: a page in the game's options, also from our own menu.
 //
-// The game shows ui_fs_ghost, ui_fs_line and ui_fs_keys, but _fs_routes.gsc has
-// the real ones, sets these after every change and keeps them for the player.
+// The game shows ui_fs_ghost, ui_fs_line, ui_fs_keys, ui_fs_meter and
+// ui_fs_clean, but _fs_routes.gsc has the real ones, sets these after every change and keeps them for the player.
 #include "ui/menudef.h"
 #include "ui_mp/main.inc"
 #include "ui_mp/pc_options.inc"
@@ -54,6 +54,8 @@
 		PC_OPTIONS_DVARYESNO_RAW(0, "Ghost", "ui_fs_ghost", scriptMenuResponse "ghost";, "The best run on the route, running along with you.", when(0), 1)
 		PC_OPTIONS_DVARYESNO_RAW(1, "Path line", "ui_fs_line", scriptMenuResponse "line";, "The green line along the route.", when(0), 1)
 		PC_OPTIONS_DVARYESNO_RAW(2, "Keys and speed", "ui_fs_keys", scriptMenuResponse "keys";, "The keys you hold and your speed, on the screen.", when(0), 1)
+		PC_OPTIONS_STRLIST_RAW(3, "Speed meter", "ui_fs_meter", {"Simple"; "simple"; "Graph"; "graph"}, scriptMenuResponse "meter";, "Only the number, or also a graph of the last 6 seconds.", when(!dvarInt("ui_fs_keys")), 1)
+		PC_OPTIONS_DVARYESNO_RAW(4, "Clean screen", "ui_fs_clean", scriptMenuResponse "clean";, "Hides the game's own HUD, except the minimap.", when(0), 1)
 
 		PC_OPTIONS_BUTTON_BACK(ON_MENU_ESC)
 	}

@@ -1,0 +1,610 @@
+// Freestyle for IW4x: written by make_hud_menus.py. The game's own menu, hidden while ui_fs_clean is 1.
+{
+    functionDef
+    {
+        name                        "FUNC_35"
+        value                       weaponname() == "ac130_105mm_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_36"
+        value                       weaponname() == "ac130_40mm_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_37"
+        value                       weaponname() == "ac130_25mm_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_38"
+        value                       FUNC_35() || FUNC_36() || FUNC_37();
+    }
+    functionDef
+    {
+        name                        "FUNC_39"
+        value                       weaponname() == "killstreak_ac130_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_40"
+        value                       weaponname() == "killstreak_helicopter_minigun_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_41"
+        value                       weaponname() == "killstreak_predator_missile_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_42"
+        value                       weaponname() == "heli_remote_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_43"
+        value                       adsjavelin();
+    }
+    functionDef
+    {
+        name                        "FUNC_44"
+        value                       dvarint("scr_gameended");
+    }
+    functionDef
+    {
+        name                        "FUNC_45"
+        value                       !FUNC_44();
+    }
+    functionDef
+    {
+        name                        "FUNC_47"
+        value                       FUNC_39() || FUNC_40() || FUNC_41() || FUNC_38() || FUNC_43() || FUNC_42() || missilecam();
+    }
+    functionDef
+    {
+        name                        "FUNC_48"
+        value                       !FUNC_47();
+    }
+    functionDef
+    {
+        name                        "FUNC_51"
+        value                       dvarbool("g_hardcore");
+    }
+    functionDef
+    {
+        name                        "FUNC_52"
+        value                       !FUNC_51();
+    }
+    functionDef
+    {
+        name                        "FUNC_53"
+        value                       ui_active();
+    }
+    functionDef
+    {
+        name                        "FUNC_54"
+        value                       !FUNC_53();
+    }
+    functionDef
+    {
+        name                        "FUNC_59"
+        value                       flashbanged();
+    }
+    functionDef
+    {
+        name                        "FUNC_60"
+        value                       !FUNC_59();
+    }
+    functionDef
+    {
+        name                        "FUNC_73"
+        value                       selecting_location();
+    }
+    functionDef
+    {
+        name                        "FUNC_77"
+        value                       !isempjammed();
+    }
+    functionDef
+    {
+        name                        "FUNC_78"
+        value                       FUNC_54() && FUNC_52() && FUNC_60() && FUNC_48() && FUNC_77() && FUNC_45();
+    }
+    functionDef
+    {
+        name                        "FUNC_85"
+        value                       dvarint("ui_overtime");
+    }
+    functionDef
+    {
+        name                        "FUNC_86"
+        value                       dvarint("ui_timelimit");
+    }
+    functionDef
+    {
+        name                        "FUNC_87"
+        value                       timeleft() + 1 > (FUNC_86() * 60 * 0.5);
+    }
+    functionDef
+    {
+        name                        "FUNC_88"
+        value                       dvarint("ui_halftime");
+    }
+    functionDef
+    {
+        name                        "FUNC_89"
+        value                       int(timeleft() - (FUNC_86() * 0.5 * 60 * (FUNC_88() && FUNC_87())));
+    }
+    functionDef
+    {
+        name                        "FUNC_90"
+        value                       timeleft() < 1;
+    }
+    functionDef
+    {
+        name                        "FUNC_91"
+        value                       team("name");
+    }
+    functionDef
+    {
+        name                        "FUNC_92"
+        value                       player("score");
+    }
+    functionDef
+    {
+        name                        "FUNC_93"
+        value                       scoreatrank(1);
+    }
+    functionDef
+    {
+        name                        "FUNC_94"
+        value                       scoreatrank(2);
+    }
+    functionDef
+    {
+        name                        "FUNC_98"
+        value                       ((FUNC_92() == FUNC_93()) * FUNC_94()) + ((FUNC_92() != FUNC_93()) * FUNC_93());
+    }
+    functionDef
+    {
+        name                        "FUNC_99"
+        value                       FUNC_91() == "TEAM_FREE";
+    }
+    functionDef
+    {
+        name                        "FUNC_100"
+        value                       !FUNC_99();
+    }
+    functionDef
+    {
+        name                        "FUNC_101"
+        value                       (team("score") * FUNC_100()) + (FUNC_92() * FUNC_99());
+    }
+    functionDef
+    {
+        name                        "FUNC_102"
+        value                       (otherteam("score") * FUNC_100()) + (FUNC_98() * FUNC_99());
+    }
+    functionDef
+    {
+        name                        "FUNC_103"
+        value                       FUNC_101() / dvarint("ui_scorelimit");
+    }
+    functionDef
+    {
+        name                        "FUNC_104"
+        value                       FUNC_102() / dvarint("ui_scorelimit");
+    }
+    functionDef
+    {
+        name                        "FUNC_105"
+        value                       (FUNC_101() > FUNC_102() && FUNC_91() != "TEAM_FREE") || (FUNC_92() == FUNC_93() && FUNC_93() != FUNC_94() && FUNC_91() == "TEAM_FREE");
+    }
+    functionDef
+    {
+        name                        "FUNC_106"
+        value                       (FUNC_101() == FUNC_102() && FUNC_91() != "TEAM_FREE") || (FUNC_92() == FUNC_93() && FUNC_93() == FUNC_94() && FUNC_91() == "TEAM_FREE");
+    }
+    functionDef
+    {
+        name                        "FUNC_107"
+        value                       (FUNC_101() < FUNC_102() && FUNC_91() != "TEAM_FREE") || (FUNC_92() != FUNC_93() && FUNC_91() == "TEAM_FREE");
+    }
+    functionDef
+    {
+        name                        "FUNC_112"
+        value                       dvarint("ui_bomb_timer");
+    }
+    functionDef
+    {
+        name                        "FUNC_147"
+        value                       dvarstring("ui_danger_team") != "BombExploded" && (team("name") == "TEAM_ALLIES" && dvarstring("ui_danger_team") == "allies") || (team("name") == "TEAM_AXIS" && dvarstring("ui_danger_team") == "axis");
+    }
+    functionDef
+    {
+        name                        "FUNC_148"
+        value                       dvarstring("ui_danger_team") != "BombExploded" && (team("name") == "TEAM_ALLIES" && dvarstring("ui_danger_team") == "axis") || (team("name") == "TEAM_AXIS" && dvarstring("ui_danger_team") == "allies");
+    }
+    functionDef
+    {
+        name                        "FUNC_149"
+        value                       dvarstring("ui_danger_team") == "contested";
+    }
+    functionDef
+    {
+        name                        "FUNC_150"
+        value                       dvarstring("ui_danger_team") != "BombExploded" && dvarstring("ui_danger_team") == "none";
+    }
+    menuDef
+    {
+        name                        "scorebar_hd"
+        rect                        0 -20 640 480 8 8
+        visible                     when((FUNC_78() && !inkillcam() && !FUNC_73()) && !dvarint("ui_fs_clean"));
+        itemDef
+        {
+            rect                        0 -42.6667 341.333 42.6667 8 10
+            style                       3
+            decoration                  
+            visible                     when((team("name") != "TEAM_SPECTATOR"));
+            textscale                   0.55
+            forecolor                   1 1 1 0.65
+            background                  "hud_scorebar"
+        }
+        itemDef
+        {
+            rect                        88 -24 128 12 8 10
+            style                       3
+            decoration                  
+            visible                     when((team("name") != "TEAM_SPECTATOR"));
+            textscale                   0.55
+            forecolor                   0.75 0.75 0.75 1
+            background                  "hud_scorebar_topbar_bg"
+        }
+        itemDef
+        {
+            rect                        212 -24 17.3333 12 8 10
+            style                       3
+            decoration                  
+            visible                     when((team("name") != "TEAM_SPECTATOR"));
+            textscale                   0.55
+            forecolor                   0.75 0.75 0.75 1
+            background                  "hud_scorebar_topcap_bg"
+        }
+        itemDef
+        {
+            rect                        88 -24 114.667 12 8 10
+            style                       3
+            decoration                  
+            visible                     when((team("name") != "TEAM_SPECTATOR"));
+            textscale                   0.55
+            forecolor                   0.63 0.86 0.6 1
+            background                  "hud_scorebar_topbar"
+            exp rect w                  (20 / 1.5) + FUNC_103() * (172 / 1.5);
+        }
+        itemDef
+        {
+            rect                        202.667 -24 10.6667 12 8 10
+            style                       3
+            decoration                  
+            visible                     when((team("name") != "TEAM_SPECTATOR"));
+            textscale                   0.55
+            forecolor                   0.872 0.945 0.872 1
+            background                  "hud_scorebar_topcap"
+            exp rect x                  ((132 + 20) / 1.5) + (FUNC_103() * (172 / 1.5)) - (6 / 1.5);
+        }
+        itemDef
+        {
+            rect                        88 -10.6667 128 10.6667 8 10
+            style                       3
+            decoration                  
+            visible                     when((team("name") != "TEAM_SPECTATOR"));
+            textscale                   0.55
+            forecolor                   0.75 0.75 0.75 1
+            background                  "hud_scorebar_bottombar_bg"
+        }
+        itemDef
+        {
+            rect                        212 -10.6667 10.6667 10.6667 8 10
+            style                       3
+            decoration                  
+            visible                     when((team("name") != "TEAM_SPECTATOR"));
+            textscale                   0.55
+            forecolor                   0.75 0.75 0.75 1
+            background                  "hud_scorebar_bottomcap_bg"
+        }
+        itemDef
+        {
+            rect                        88 -10.6667 114.667 10.6667 8 10
+            style                       3
+            decoration                  
+            visible                     when((team("name") != "TEAM_SPECTATOR"));
+            textscale                   0.55
+            forecolor                   0.78 0.278 0.239 1
+            background                  "hud_scorebar_bottombar"
+            exp rect w                  ((20) / 1.5) + FUNC_104() * (172 / 1.5);
+        }
+        itemDef
+        {
+            rect                        202.667 -10.6667 10.6667 10.6667 8 10
+            style                       3
+            decoration                  
+            visible                     when((team("name") != "TEAM_SPECTATOR"));
+            textscale                   0.55
+            forecolor                   0.921 0.892 0.892 1
+            background                  "hud_scorebar_bottomcap"
+            exp rect x                  ((132 + 20) / 1.5) + (FUNC_104() * (172 / 1.5)) - (6 / 1.5);
+        }
+        itemDef
+        {
+            rect                        5.33333 -38.6667 54.6667 54.6667 8 10
+            style                       3
+            decoration                  
+            visible                     when(team("name") == "TEAM_AXIS" || (team("name") == "TEAM_FREE" && (localvarstring("ui_team") == "opfor")));
+            textscale                   0.55
+            exp material                dvarstring("g_TeamIcon_Axis") + "_fade";
+        }
+        itemDef
+        {
+            rect                        5.33333 -38.6667 54.6667 54.6667 8 10
+            style                       3
+            decoration                  
+            visible                     when(team("name") == "TEAM_ALLIES" || (team("name") == "TEAM_FREE" && (localvarstring("ui_team") == "marines")));
+            textscale                   0.55
+            exp material                dvarstring("g_TeamIcon_Allies") + "_fade";
+        }
+        itemDef
+        {
+            rect                        6 126 100 30 8 8
+            decoration                  
+            visible                     when(FUNC_88() && FUNC_87() && !FUNC_85() && !FUNC_90());
+            textalign                   4
+            textscale                   0.3333
+            textstyle                   6
+            textfont                    10
+            forecolor                   1 1 1 0.65
+            exp text                    "@MPUI_FIRST_HALF";
+        }
+        itemDef
+        {
+            rect                        6 126 100 30 8 8
+            decoration                  
+            visible                     when(FUNC_88() && !FUNC_87() && !FUNC_85() && !FUNC_90());
+            textalign                   4
+            textscale                   0.3333
+            textstyle                   6
+            textfont                    10
+            forecolor                   1 1 1 0.65
+            exp text                    "@MPUI_SECOND_HALF";
+        }
+        itemDef
+        {
+            rect                        6 126 100 30 8 8
+            decoration                  
+            visible                     when(FUNC_85() && !FUNC_90());
+            textalign                   4
+            textscale                   0.3333
+            textstyle                   6
+            textfont                    10
+            forecolor                   0.85 0.4 0.4 1
+            exp text                    "@MP_OVERTIME";
+        }
+        itemDef
+        {
+            rect                        112 26 48 48 8 8
+            style                       3
+            decoration                  
+            visible                     when(FUNC_112() > 0 && FUNC_112() < 4);
+            textscale                   0.55
+            forecolor                   1 1 1 0.5
+            exp material                "hud_suitcase_bomb";
+        }
+        itemDef
+        {
+            rect                        112 26 48 48 8 8
+            style                       3
+            decoration                  
+            visible                     when(FUNC_112() == 4);
+            textscale                   0.55
+            exp material                "dpad_killstreak_nuke";
+        }
+        itemDef
+        {
+            rect                        112 26 100 30 8 8
+            decoration                  
+            visible                     when((team("name") != "TEAM_SPECTATOR") && FUNC_147());
+            textalign                   4
+            textscale                   0.3333
+            textstyle                   7
+            textfont                    10
+            forecolor                   1 0.55 0.55 1
+            exp text                    "@MENU_SAB_DANGER";
+        }
+        itemDef
+        {
+            rect                        112 26 100 30 8 8
+            decoration                  
+            visible                     when((team("name") != "TEAM_SPECTATOR") && FUNC_150());
+            textalign                   4
+            textscale                   0.3333
+            textstyle                   7
+            textfont                    10
+            exp text                    "@MENU_SAB_NEUTRAL";
+        }
+        itemDef
+        {
+            rect                        112 26 100 30 8 8
+            decoration                  
+            visible                     when((team("name") != "TEAM_SPECTATOR") && FUNC_148());
+            textalign                   4
+            textscale                   0.3333
+            textstyle                   7
+            textfont                    10
+            forecolor                   0.63 0.86 0.6 1
+            exp text                    "@MENU_SAB_SAFE";
+        }
+        itemDef
+        {
+            rect                        112 26 100 30 8 8
+            decoration                  
+            visible                     when((team("name") != "TEAM_SPECTATOR") && FUNC_149());
+            textalign                   4
+            textscale                   0.3333
+            textstyle                   7
+            textfont                    10
+            forecolor                   1 0.55 0.55 1
+            exp text                    "@MENU_CONTESTED";
+        }
+        itemDef
+        {
+            rect                        5.33333 -38.6667 54.6667 54.6667 8 10
+            decoration                  
+            visible                     when(FUNC_89() >= 60 && !dvarint("ui_bomb_timer"));
+            textalign                   13
+            textaligny                  -58
+            textscale                   0.3333
+            textstyle                   8
+            textfont                    10
+            exp text                    secondsascountdown(FUNC_89());
+        }
+        itemDef
+        {
+            rect                        5.33333 -38.6667 54.6667 54.6667 8 10
+            decoration                  
+            visible                     when(FUNC_89() >= 30 && FUNC_89() < 60 && !dvarint("ui_bomb_timer"));
+            textalign                   13
+            textaligny                  -58
+            textscale                   0.3333
+            textstyle                   8
+            textfont                    10
+            forecolor                   0.85 0.5 0 1
+            glowcolor                   0.75 0.55 0 1
+            exp text                    secondsascountdown(FUNC_89());
+        }
+        itemDef
+        {
+            rect                        5.33333 -38.6667 54.6667 54.6667 8 10
+            decoration                  
+            visible                     when(FUNC_89() >= 0 && FUNC_89() < 30 && !dvarint("ui_bomb_timer"));
+            textalign                   12
+            textaligny                  -58
+            textscale                   0.3333
+            textstyle                   8
+            textfont                    10
+            forecolor                   0.85 0.4 0.4 1
+            glowcolor                   1 0.25 0 1
+            exp text                    secondsascountdown(FUNC_89()) + "." + (9 - int((milliseconds() / 100) % 10));
+        }
+        itemDef
+        {
+            rect                        112 42 100 30 8 8
+            decoration                  
+            visible                     when(dvarint("ui_bomb_timer") == 1 || dvarint("ui_bomb_timer") == 4);
+            textalign                   4
+            textscale                   0.3333
+            textstyle                   6
+            textfont                    10
+            glowcolor                   1 0.25 0 1
+            exp text                    secondsascountdown(FUNC_89()) + "." + (9 - int((milliseconds() / 100) % 10));
+        }
+        itemDef
+        {
+            rect                        112 26 100 30 8 8
+            decoration                  
+            visible                     when(dvarint("ui_bomb_timer") > 1 && dvarint("ui_bombtimer_a") >= 0 && dvarint("ui_bomb_timer") != 4);
+            textalign                   4
+            textscale                   0.3333
+            textstyle                   6
+            textfont                    10
+            glowcolor                   1 0.25 0 1
+            exp text                    locstring("@MP_BOMB_A_COLON_N_N", dvarint("ui_bombtimer_a"), (9 - int((milliseconds() / 100) % 10)));
+        }
+        itemDef
+        {
+            rect                        112 26 100 30 8 8
+            decoration                  
+            visible                     when(dvarint("ui_bomb_timer") > 1 && dvarint("ui_bombtimer_b") >= 0 && dvarint("ui_bomb_timer") != 4);
+            textalign                   12
+            textscale                   0.3333
+            textstyle                   6
+            textfont                    10
+            glowcolor                   1 0.25 0 1
+            exp text                    locstring("@MP_BOMB_B_COLON_N_N", dvarint("ui_bombtimer_b"), (9 - int((milliseconds() / 100) % 10)));
+        }
+        itemDef
+        {
+            rect                        65.3333 -24.6667 0.666667 0.666667 8 10
+            decoration                  
+            visible                     when((milliseconds() % 30000) > 0 && (milliseconds() % 30000) < 4000 && (FUNC_89() < 0 || FUNC_89() > 60));
+            textscale                   0.3333
+            textstyle                   6
+            textfont                    10
+            forecolor                   1 0.8 0.4 0.85
+            exp text                    gametypename();
+        }
+        itemDef
+        {
+            text                        "@MPUI_WINNING_CAPS"
+            rect                        65.3333 -24.6667 0.666667 0.666667 8 10
+            decoration                  
+            visible                     when((team("name") != "TEAM_SPECTATOR") && FUNC_105() && (((milliseconds() % 30000) > 4000 && (milliseconds() % 30000) < 30000) || (FUNC_89() >= 0 && FUNC_89() <= 60)));
+            textscale                   0.3333
+            textstyle                   6
+            textfont                    10
+            forecolor                   0.4 1 0.4 1
+        }
+        itemDef
+        {
+            text                        "@MPUI_LOSING_CAPS"
+            rect                        65.3333 -24.6667 0.666667 0.666667 8 10
+            decoration                  
+            visible                     when((team("name") != "TEAM_SPECTATOR") && FUNC_107() && (((milliseconds() % 30000) > 4000 && (milliseconds() % 30000) < 30000) || (FUNC_89() >= 0 && FUNC_89() <= 60)));
+            textscale                   0.3333
+            textstyle                   6
+            textfont                    10
+            forecolor                   1 0.4 0.4 1
+        }
+        itemDef
+        {
+            text                        "@MPUI_TIED_CAPS"
+            rect                        65.3333 -24.6667 0.666667 0.666667 8 10
+            decoration                  
+            visible                     when((team("name") != "TEAM_SPECTATOR") && FUNC_106() && (((milliseconds() % 30000) > 4000 && (milliseconds() % 30000) < 30000) || (FUNC_89() >= 0 && FUNC_89() <= 60)));
+            textscale                   0.3333
+            textstyle                   6
+            textfont                    10
+            forecolor                   1 1 0.5 1
+        }
+        itemDef
+        {
+            rect                        60 -26.6667 16 16 8 10
+            style                       3
+            decoration                  
+            visible                     when((team("name") != "TEAM_SPECTATOR"));
+            textscale                   0.55
+            forecolor                   0.63 0.86 0.6 1
+            background                  "hud_teamcaret"
+        }
+        itemDef
+        {
+            rect                        72 -12.6667 0.666667 0.666667 8 10
+            decoration                  
+            visible                     when((team("name") != "TEAM_SPECTATOR"));
+            textalign                   12
+            textscale                   0.3333
+            textstyle                   7
+            textfont                    10
+            exp text                    FUNC_101();
+        }
+        itemDef
+        {
+            rect                        72 -12.6667 0.666667 0.666667 8 10
+            decoration                  
+            visible                     when((team("name") != "TEAM_SPECTATOR"));
+            textalign                   4
+            textscale                   0.3333
+            textstyle                   7
+            textfont                    10
+            exp text                    FUNC_102();
+        }
+    }
+}

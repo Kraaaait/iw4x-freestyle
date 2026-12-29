@@ -1,0 +1,304 @@
+// Freestyle for IW4x: written by make_hud_menus.py. The game's own menu, hidden while ui_fs_clean is 1.
+{
+    functionDef
+    {
+        name                        "FUNC_35"
+        value                       weaponname() == "ac130_105mm_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_36"
+        value                       weaponname() == "ac130_40mm_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_37"
+        value                       weaponname() == "ac130_25mm_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_38"
+        value                       FUNC_35() || FUNC_36() || FUNC_37();
+    }
+    functionDef
+    {
+        name                        "FUNC_39"
+        value                       weaponname() == "killstreak_ac130_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_40"
+        value                       weaponname() == "killstreak_helicopter_minigun_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_41"
+        value                       weaponname() == "killstreak_predator_missile_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_42"
+        value                       weaponname() == "heli_remote_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_43"
+        value                       adsjavelin();
+    }
+    functionDef
+    {
+        name                        "FUNC_44"
+        value                       dvarint("scr_gameended");
+    }
+    functionDef
+    {
+        name                        "FUNC_45"
+        value                       !FUNC_44();
+    }
+    functionDef
+    {
+        name                        "FUNC_47"
+        value                       FUNC_39() || FUNC_40() || FUNC_41() || FUNC_38() || FUNC_43() || FUNC_42() || missilecam();
+    }
+    functionDef
+    {
+        name                        "FUNC_48"
+        value                       !FUNC_47();
+    }
+    functionDef
+    {
+        name                        "FUNC_51"
+        value                       dvarbool("g_hardcore");
+    }
+    functionDef
+    {
+        name                        "FUNC_52"
+        value                       !FUNC_51();
+    }
+    functionDef
+    {
+        name                        "FUNC_53"
+        value                       ui_active();
+    }
+    functionDef
+    {
+        name                        "FUNC_54"
+        value                       !FUNC_53();
+    }
+    functionDef
+    {
+        name                        "FUNC_57"
+        value                       inkillcam();
+    }
+    functionDef
+    {
+        name                        "FUNC_59"
+        value                       flashbanged();
+    }
+    functionDef
+    {
+        name                        "FUNC_60"
+        value                       !FUNC_59();
+    }
+    functionDef
+    {
+        name                        "FUNC_61"
+        value                       spectatingclient();
+    }
+    functionDef
+    {
+        name                        "FUNC_67"
+        value                       milliseconds() - localvarint("ui_show_perks") < 5000;
+    }
+    functionDef
+    {
+        name                        "FUNC_77"
+        value                       !isempjammed();
+    }
+    functionDef
+    {
+        name                        "FUNC_78"
+        value                       FUNC_54() && FUNC_52() && FUNC_60() && FUNC_48() && FUNC_77() && FUNC_45();
+    }
+    menuDef
+    {
+        name                        "perks_info_hd"
+        rect                        0 0 640 480 4 4
+        visible                     when((FUNC_78() && (FUNC_57() || FUNC_61()) || FUNC_67()) && !dvarint("ui_fs_clean"));
+        itemDef
+        {
+            rect                        -32 -200 1 32 10 10
+            decoration                  
+            visible                     when(getperk("upgrade1") == "specialty_null");
+            textalign                   10
+            textalignx                  -8
+            textscale                   0.375
+            textstyle                   7
+            forecolor                   1 0.8 0.4 1
+            exp text                    "@" + tablelookup("mp/perkTable.csv", 1, getperk("perk1"), 2);
+            exp rect x                  (0 - 32 + 4) + (max(min((1 - (milliseconds() - localvarint("ui_show_perks") + 0 * 500) / 100), 1), 0) * 256);
+            exp forecolor a             max(min((1 - (milliseconds() - localvarint("ui_show_perks") + 4500) / 500), 1), 0) + (FUNC_57() || FUNC_61());
+        }
+        itemDef
+        {
+            rect                        -32 -200 1 32 10 10
+            decoration                  
+            visible                     when(getperk("upgrade1") != "specialty_null");
+            textalign                   10
+            textalignx                  -8
+            textscale                   0.375
+            textstyle                   7
+            forecolor                   1 0.8 0.4 1
+            exp text                    "@" + tablelookup("mp/perkTable.csv", 1, getperk("perk1"), int(2 + (isitemunlocked(tablelookup("mp/perkTable.csv", 1, getperk("perk1"), 8)) * (9 - 2))));
+            exp rect x                  (0 - 32 + 4) + (max(min((1 - (milliseconds() - localvarint("ui_show_perks") + 0 * 500) / 100), 1), 0) * 256);
+            exp forecolor a             max(min((1 - (milliseconds() - localvarint("ui_show_perks") + 4500) / 500), 1), 0) + (FUNC_57() || FUNC_61());
+        }
+        itemDef
+        {
+            rect                        -32 -200 32 32 10 10
+            style                       3
+            decoration                  
+            visible                     when(getperk("upgrade1") == "specialty_null");
+            textscale                   0.55
+            exp material                tablelookup("mp/perkTable.csv", 1, getperk("perk1"), 3);
+            exp rect x                  (0 - 32 + 4) + (max(min((1 - (milliseconds() - localvarint("ui_show_perks") + 0 * 500) / 100), 1), 0) * 256);
+            exp forecolor a             max(min((1 - (milliseconds() - localvarint("ui_show_perks") + 4500) / 500), 1), 0) + (FUNC_57() || FUNC_61());
+        }
+        itemDef
+        {
+            rect                        -32 -200 32 32 10 10
+            style                       3
+            decoration                  
+            visible                     when(getperk("upgrade1") != "specialty_null");
+            textscale                   0.55
+            exp material                tablelookup("mp/perkTable.csv", 1, getperk("perk1"), 3) + "_upgrade";
+            exp rect x                  (0 - 32 + 4) + (max(min((1 - (milliseconds() - localvarint("ui_show_perks") + 0 * 500) / 100), 1), 0) * 256);
+            exp forecolor a             max(min((1 - (milliseconds() - localvarint("ui_show_perks") + 4500) / 500), 1), 0) + (FUNC_57() || FUNC_61());
+        }
+        itemDef
+        {
+            rect                        -32 -162 1 32 10 10
+            decoration                  
+            visible                     when(getperk("upgrade2") == "specialty_null");
+            textalign                   10
+            textalignx                  -8
+            textscale                   0.375
+            textstyle                   7
+            forecolor                   1 0.8 0.4 1
+            exp text                    "@" + tablelookup("mp/perkTable.csv", 1, getperk("perk2"), 2);
+            exp rect x                  (0 - 32 + 4) + (max(min((1 - (milliseconds() - localvarint("ui_show_perks") + 1 * 500) / 100), 1), 0) * 256);
+            exp forecolor a             max(min((1 - (milliseconds() - localvarint("ui_show_perks") + 4500) / 500), 1), 0) + (FUNC_57() || FUNC_61());
+        }
+        itemDef
+        {
+            rect                        -32 -162 1 32 10 10
+            decoration                  
+            visible                     when(getperk("upgrade2") != "specialty_null");
+            textalign                   10
+            textalignx                  -8
+            textscale                   0.375
+            textstyle                   7
+            forecolor                   1 0.8 0.4 1
+            exp text                    "@" + tablelookup("mp/perkTable.csv", 1, getperk("perk2"), int(2 + (isitemunlocked(tablelookup("mp/perkTable.csv", 1, getperk("perk2"), 8)) * (9 - 2))));
+            exp rect x                  (0 - 32 + 4) + (max(min((1 - (milliseconds() - localvarint("ui_show_perks") + 1 * 500) / 100), 1), 0) * 256);
+            exp forecolor a             max(min((1 - (milliseconds() - localvarint("ui_show_perks") + 4500) / 500), 1), 0) + (FUNC_57() || FUNC_61());
+        }
+        itemDef
+        {
+            rect                        -32 -162 32 32 10 10
+            style                       3
+            decoration                  
+            visible                     when(getperk("upgrade2") == "specialty_null");
+            textscale                   0.55
+            exp material                tablelookup("mp/perkTable.csv", 1, getperk("perk2"), 3);
+            exp rect x                  (0 - 32 + 4) + (max(min((1 - (milliseconds() - localvarint("ui_show_perks") + 1 * 500) / 100), 1), 0) * 256);
+            exp forecolor a             max(min((1 - (milliseconds() - localvarint("ui_show_perks") + 4500) / 500), 1), 0) + (FUNC_57() || FUNC_61());
+        }
+        itemDef
+        {
+            rect                        -32 -162 32 32 10 10
+            style                       3
+            decoration                  
+            visible                     when(getperk("upgrade2") != "specialty_null");
+            textscale                   0.55
+            exp material                tablelookup("mp/perkTable.csv", 1, getperk("perk2"), 3) + "_upgrade";
+            exp rect x                  (0 - 32 + 4) + (max(min((1 - (milliseconds() - localvarint("ui_show_perks") + 1 * 500) / 100), 1), 0) * 256);
+            exp forecolor a             max(min((1 - (milliseconds() - localvarint("ui_show_perks") + 4500) / 500), 1), 0) + (FUNC_57() || FUNC_61());
+        }
+        itemDef
+        {
+            rect                        -32 -124 1 32 10 10
+            decoration                  
+            visible                     when(getperk("upgrade3") == "specialty_null");
+            textalign                   10
+            textalignx                  -8
+            textscale                   0.375
+            textstyle                   7
+            forecolor                   1 0.8 0.4 1
+            exp text                    "@" + tablelookup("mp/perkTable.csv", 1, getperk("perk3"), 2);
+            exp rect x                  (0 - 32 + 4) + (max(min((1 - (milliseconds() - localvarint("ui_show_perks") + 2 * 500) / 100), 1), 0) * 256);
+            exp forecolor a             max(min((1 - (milliseconds() - localvarint("ui_show_perks") + 4500) / 500), 1), 0) + (FUNC_57() || FUNC_61());
+        }
+        itemDef
+        {
+            rect                        -32 -124 1 32 10 10
+            decoration                  
+            visible                     when(getperk("upgrade3") != "specialty_null");
+            textalign                   10
+            textalignx                  -8
+            textscale                   0.375
+            textstyle                   7
+            forecolor                   1 0.8 0.4 1
+            exp text                    "@" + tablelookup("mp/perkTable.csv", 1, getperk("perk3"), int(2 + (isitemunlocked(tablelookup("mp/perkTable.csv", 1, getperk("perk3"), 8)) * (9 - 2))));
+            exp rect x                  (0 - 32 + 4) + (max(min((1 - (milliseconds() - localvarint("ui_show_perks") + 2 * 500) / 100), 1), 0) * 256);
+            exp forecolor a             max(min((1 - (milliseconds() - localvarint("ui_show_perks") + 4500) / 500), 1), 0) + (FUNC_57() || FUNC_61());
+        }
+        itemDef
+        {
+            rect                        -32 -124 32 32 10 10
+            style                       3
+            decoration                  
+            visible                     when(getperk("upgrade3") == "specialty_null");
+            textscale                   0.55
+            exp material                tablelookup("mp/perkTable.csv", 1, getperk("perk3"), 3);
+            exp rect x                  (0 - 32 + 4) + (max(min((1 - (milliseconds() - localvarint("ui_show_perks") + 2 * 500) / 100), 1), 0) * 256);
+            exp forecolor a             max(min((1 - (milliseconds() - localvarint("ui_show_perks") + 4500) / 500), 1), 0) + (FUNC_57() || FUNC_61());
+        }
+        itemDef
+        {
+            rect                        -32 -124 32 32 10 10
+            style                       3
+            decoration                  
+            visible                     when(getperk("upgrade3") != "specialty_null");
+            textscale                   0.55
+            exp material                tablelookup("mp/perkTable.csv", 1, getperk("perk3"), 3) + "_upgrade";
+            exp rect x                  (0 - 32 + 4) + (max(min((1 - (milliseconds() - localvarint("ui_show_perks") + 2 * 500) / 100), 1), 0) * 256);
+            exp forecolor a             max(min((1 - (milliseconds() - localvarint("ui_show_perks") + 4500) / 500), 1), 0) + (FUNC_57() || FUNC_61());
+        }
+        itemDef
+        {
+            rect                        -32 -238 1 32 10 10
+            decoration                  
+            visible                     when(getperk("perk4") != "specialty_null");
+            textalign                   10
+            textalignx                  -8
+            textscale                   0.375
+            textstyle                   7
+            forecolor                   1 0.8 0.4 1
+            exp text                    "@" + tablelookup("mp/perkTable.csv", 1, getperk("perk4"), 2);
+            exp rect x                  (0 - 32 + 4) + (max(min((1 - (milliseconds() - localvarint("ui_show_perks") + (0 - 1) * 500) / 100), 1), 0) * 256);
+            exp forecolor a             max(min((1 - (milliseconds() - localvarint("ui_show_perks") + 4500) / 500), 1), 0);
+        }
+        itemDef
+        {
+            rect                        -32 -238 32 32 10 10
+            style                       3
+            decoration                  
+            visible                     when(getperk("perk4") != "specialty_null");
+            textscale                   0.55
+            exp material                tablelookup("mp/perkTable.csv", 1, getperk("perk4"), 3);
+            exp rect x                  (0 - 32 + 4) + (max(min((1 - (milliseconds() - localvarint("ui_show_perks") + (0 - 1) * 500) / 100), 1), 0) * 256);
+            exp forecolor a             max(min((1 - (milliseconds() - localvarint("ui_show_perks") + 4500) / 500), 1), 0);
+        }
+    }
+}

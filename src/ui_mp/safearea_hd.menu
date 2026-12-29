@@ -1,0 +1,761 @@
+// Freestyle for IW4x: written by make_hud_menus.py. The speed graph, in place of a menu of the game that only
+// shows the edges of the screen to its makers. _fs_keys.gsc sets the values.
+{
+	menuDef
+	{
+		name "safearea_hd"
+		rect 0 0 640 480 4 4
+		forecolor 1 1 1 1
+		visible when ( dvarstring( "ui_fs_meter" ) == "graph" && dvarint( "ui_fs_keys" ) && !ui_active() && !inkillcam() && !spectatingclient() && !spectatingfree() )
+		itemDef
+		{
+			rect -93 -53 186 42 2 10
+			decoration
+			visible 1
+			style 3
+			forecolor 0 0 0 0.35
+			background "white"
+		}
+		itemDef
+		{
+			rect -90 -14 180 0.75 2 10
+			decoration
+			visible 1
+			style 3
+			forecolor 1 1 1 0.35
+			background "white"
+		}
+		itemDef
+		{
+			rect -136 -56 40 12 2 10
+			decoration
+			visible 1
+			textfont 1
+			textalign 10
+			textscale 0.25
+			textstyle 3
+			forecolor 1 1 1 0.6
+			exp text ( dvarstring( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 59 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 59 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g0" ), dvarint( "ui_fs_g59" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g0" ), dvarint( "ui_fs_g59" ) ) - min( dvarint( "ui_fs_g0" ), dvarint( "ui_fs_g59" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 60 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 60 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g1" ), dvarint( "ui_fs_g0" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g1" ), dvarint( "ui_fs_g0" ) ) - min( dvarint( "ui_fs_g1" ), dvarint( "ui_fs_g0" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 61 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 61 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g2" ), dvarint( "ui_fs_g1" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g2" ), dvarint( "ui_fs_g1" ) ) - min( dvarint( "ui_fs_g2" ), dvarint( "ui_fs_g1" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 62 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 62 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g3" ), dvarint( "ui_fs_g2" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g3" ), dvarint( "ui_fs_g2" ) ) - min( dvarint( "ui_fs_g3" ), dvarint( "ui_fs_g2" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 63 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 63 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g4" ), dvarint( "ui_fs_g3" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g4" ), dvarint( "ui_fs_g3" ) ) - min( dvarint( "ui_fs_g4" ), dvarint( "ui_fs_g3" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 64 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 64 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g5" ), dvarint( "ui_fs_g4" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g5" ), dvarint( "ui_fs_g4" ) ) - min( dvarint( "ui_fs_g5" ), dvarint( "ui_fs_g4" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 65 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 65 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g6" ), dvarint( "ui_fs_g5" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g6" ), dvarint( "ui_fs_g5" ) ) - min( dvarint( "ui_fs_g6" ), dvarint( "ui_fs_g5" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 66 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 66 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g7" ), dvarint( "ui_fs_g6" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g7" ), dvarint( "ui_fs_g6" ) ) - min( dvarint( "ui_fs_g7" ), dvarint( "ui_fs_g6" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 67 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 67 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g8" ), dvarint( "ui_fs_g7" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g8" ), dvarint( "ui_fs_g7" ) ) - min( dvarint( "ui_fs_g8" ), dvarint( "ui_fs_g7" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 68 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 68 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g9" ), dvarint( "ui_fs_g8" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g9" ), dvarint( "ui_fs_g8" ) ) - min( dvarint( "ui_fs_g9" ), dvarint( "ui_fs_g8" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 69 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 69 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g10" ), dvarint( "ui_fs_g9" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g10" ), dvarint( "ui_fs_g9" ) ) - min( dvarint( "ui_fs_g10" ), dvarint( "ui_fs_g9" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 70 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 70 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g11" ), dvarint( "ui_fs_g10" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g11" ), dvarint( "ui_fs_g10" ) ) - min( dvarint( "ui_fs_g11" ), dvarint( "ui_fs_g10" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 71 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 71 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g12" ), dvarint( "ui_fs_g11" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g12" ), dvarint( "ui_fs_g11" ) ) - min( dvarint( "ui_fs_g12" ), dvarint( "ui_fs_g11" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 72 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 72 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g13" ), dvarint( "ui_fs_g12" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g13" ), dvarint( "ui_fs_g12" ) ) - min( dvarint( "ui_fs_g13" ), dvarint( "ui_fs_g12" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 73 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 73 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g14" ), dvarint( "ui_fs_g13" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g14" ), dvarint( "ui_fs_g13" ) ) - min( dvarint( "ui_fs_g14" ), dvarint( "ui_fs_g13" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 74 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 74 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g15" ), dvarint( "ui_fs_g14" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g15" ), dvarint( "ui_fs_g14" ) ) - min( dvarint( "ui_fs_g15" ), dvarint( "ui_fs_g14" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 75 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 75 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g16" ), dvarint( "ui_fs_g15" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g16" ), dvarint( "ui_fs_g15" ) ) - min( dvarint( "ui_fs_g16" ), dvarint( "ui_fs_g15" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 76 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 76 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g17" ), dvarint( "ui_fs_g16" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g17" ), dvarint( "ui_fs_g16" ) ) - min( dvarint( "ui_fs_g17" ), dvarint( "ui_fs_g16" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 77 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 77 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g18" ), dvarint( "ui_fs_g17" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g18" ), dvarint( "ui_fs_g17" ) ) - min( dvarint( "ui_fs_g18" ), dvarint( "ui_fs_g17" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 78 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 78 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g19" ), dvarint( "ui_fs_g18" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g19" ), dvarint( "ui_fs_g18" ) ) - min( dvarint( "ui_fs_g19" ), dvarint( "ui_fs_g18" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 79 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 79 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g20" ), dvarint( "ui_fs_g19" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g20" ), dvarint( "ui_fs_g19" ) ) - min( dvarint( "ui_fs_g20" ), dvarint( "ui_fs_g19" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 80 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 80 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g21" ), dvarint( "ui_fs_g20" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g21" ), dvarint( "ui_fs_g20" ) ) - min( dvarint( "ui_fs_g21" ), dvarint( "ui_fs_g20" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 81 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 81 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g22" ), dvarint( "ui_fs_g21" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g22" ), dvarint( "ui_fs_g21" ) ) - min( dvarint( "ui_fs_g22" ), dvarint( "ui_fs_g21" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 82 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 82 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g23" ), dvarint( "ui_fs_g22" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g23" ), dvarint( "ui_fs_g22" ) ) - min( dvarint( "ui_fs_g23" ), dvarint( "ui_fs_g22" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 83 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 83 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g24" ), dvarint( "ui_fs_g23" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g24" ), dvarint( "ui_fs_g23" ) ) - min( dvarint( "ui_fs_g24" ), dvarint( "ui_fs_g23" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 84 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 84 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g25" ), dvarint( "ui_fs_g24" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g25" ), dvarint( "ui_fs_g24" ) ) - min( dvarint( "ui_fs_g25" ), dvarint( "ui_fs_g24" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 85 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 85 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g26" ), dvarint( "ui_fs_g25" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g26" ), dvarint( "ui_fs_g25" ) ) - min( dvarint( "ui_fs_g26" ), dvarint( "ui_fs_g25" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 86 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 86 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g27" ), dvarint( "ui_fs_g26" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g27" ), dvarint( "ui_fs_g26" ) ) - min( dvarint( "ui_fs_g27" ), dvarint( "ui_fs_g26" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 87 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 87 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g28" ), dvarint( "ui_fs_g27" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g28" ), dvarint( "ui_fs_g27" ) ) - min( dvarint( "ui_fs_g28" ), dvarint( "ui_fs_g27" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 88 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 88 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g29" ), dvarint( "ui_fs_g28" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g29" ), dvarint( "ui_fs_g28" ) ) - min( dvarint( "ui_fs_g29" ), dvarint( "ui_fs_g28" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 89 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 89 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g30" ), dvarint( "ui_fs_g29" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g30" ), dvarint( "ui_fs_g29" ) ) - min( dvarint( "ui_fs_g30" ), dvarint( "ui_fs_g29" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 90 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 90 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g31" ), dvarint( "ui_fs_g30" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g31" ), dvarint( "ui_fs_g30" ) ) - min( dvarint( "ui_fs_g31" ), dvarint( "ui_fs_g30" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 91 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 91 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g32" ), dvarint( "ui_fs_g31" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g32" ), dvarint( "ui_fs_g31" ) ) - min( dvarint( "ui_fs_g32" ), dvarint( "ui_fs_g31" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 92 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 92 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g33" ), dvarint( "ui_fs_g32" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g33" ), dvarint( "ui_fs_g32" ) ) - min( dvarint( "ui_fs_g33" ), dvarint( "ui_fs_g32" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 93 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 93 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g34" ), dvarint( "ui_fs_g33" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g34" ), dvarint( "ui_fs_g33" ) ) - min( dvarint( "ui_fs_g34" ), dvarint( "ui_fs_g33" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 94 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 94 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g35" ), dvarint( "ui_fs_g34" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g35" ), dvarint( "ui_fs_g34" ) ) - min( dvarint( "ui_fs_g35" ), dvarint( "ui_fs_g34" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 95 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 95 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g36" ), dvarint( "ui_fs_g35" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g36" ), dvarint( "ui_fs_g35" ) ) - min( dvarint( "ui_fs_g36" ), dvarint( "ui_fs_g35" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 96 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 96 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g37" ), dvarint( "ui_fs_g36" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g37" ), dvarint( "ui_fs_g36" ) ) - min( dvarint( "ui_fs_g37" ), dvarint( "ui_fs_g36" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 97 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 97 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g38" ), dvarint( "ui_fs_g37" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g38" ), dvarint( "ui_fs_g37" ) ) - min( dvarint( "ui_fs_g38" ), dvarint( "ui_fs_g37" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 98 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 98 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g39" ), dvarint( "ui_fs_g38" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g39" ), dvarint( "ui_fs_g38" ) ) - min( dvarint( "ui_fs_g39" ), dvarint( "ui_fs_g38" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 99 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 99 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g40" ), dvarint( "ui_fs_g39" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g40" ), dvarint( "ui_fs_g39" ) ) - min( dvarint( "ui_fs_g40" ), dvarint( "ui_fs_g39" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 100 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 100 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g41" ), dvarint( "ui_fs_g40" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g41" ), dvarint( "ui_fs_g40" ) ) - min( dvarint( "ui_fs_g41" ), dvarint( "ui_fs_g40" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 101 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 101 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g42" ), dvarint( "ui_fs_g41" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g42" ), dvarint( "ui_fs_g41" ) ) - min( dvarint( "ui_fs_g42" ), dvarint( "ui_fs_g41" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 102 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 102 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g43" ), dvarint( "ui_fs_g42" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g43" ), dvarint( "ui_fs_g42" ) ) - min( dvarint( "ui_fs_g43" ), dvarint( "ui_fs_g42" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 103 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 103 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g44" ), dvarint( "ui_fs_g43" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g44" ), dvarint( "ui_fs_g43" ) ) - min( dvarint( "ui_fs_g44" ), dvarint( "ui_fs_g43" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 104 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 104 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g45" ), dvarint( "ui_fs_g44" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g45" ), dvarint( "ui_fs_g44" ) ) - min( dvarint( "ui_fs_g45" ), dvarint( "ui_fs_g44" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 105 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 105 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g46" ), dvarint( "ui_fs_g45" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g46" ), dvarint( "ui_fs_g45" ) ) - min( dvarint( "ui_fs_g46" ), dvarint( "ui_fs_g45" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 106 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 106 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g47" ), dvarint( "ui_fs_g46" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g47" ), dvarint( "ui_fs_g46" ) ) - min( dvarint( "ui_fs_g47" ), dvarint( "ui_fs_g46" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 107 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 107 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g48" ), dvarint( "ui_fs_g47" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g48" ), dvarint( "ui_fs_g47" ) ) - min( dvarint( "ui_fs_g48" ), dvarint( "ui_fs_g47" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 108 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 108 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g49" ), dvarint( "ui_fs_g48" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g49" ), dvarint( "ui_fs_g48" ) ) - min( dvarint( "ui_fs_g49" ), dvarint( "ui_fs_g48" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 109 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 109 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g50" ), dvarint( "ui_fs_g49" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g50" ), dvarint( "ui_fs_g49" ) ) - min( dvarint( "ui_fs_g50" ), dvarint( "ui_fs_g49" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 110 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 110 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g51" ), dvarint( "ui_fs_g50" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g51" ), dvarint( "ui_fs_g50" ) ) - min( dvarint( "ui_fs_g51" ), dvarint( "ui_fs_g50" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 111 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 111 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g52" ), dvarint( "ui_fs_g51" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g52" ), dvarint( "ui_fs_g51" ) ) - min( dvarint( "ui_fs_g52" ), dvarint( "ui_fs_g51" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 112 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 112 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g53" ), dvarint( "ui_fs_g52" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g53" ), dvarint( "ui_fs_g52" ) ) - min( dvarint( "ui_fs_g53" ), dvarint( "ui_fs_g52" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 113 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 113 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g54" ), dvarint( "ui_fs_g53" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g54" ), dvarint( "ui_fs_g53" ) ) - min( dvarint( "ui_fs_g54" ), dvarint( "ui_fs_g53" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 114 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 114 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g55" ), dvarint( "ui_fs_g54" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g55" ), dvarint( "ui_fs_g54" ) ) - min( dvarint( "ui_fs_g55" ), dvarint( "ui_fs_g54" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 115 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 115 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g56" ), dvarint( "ui_fs_g55" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g56" ), dvarint( "ui_fs_g55" ) ) - min( dvarint( "ui_fs_g56" ), dvarint( "ui_fs_g55" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 116 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 116 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g57" ), dvarint( "ui_fs_g56" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g57" ), dvarint( "ui_fs_g56" ) ) - min( dvarint( "ui_fs_g57" ), dvarint( "ui_fs_g56" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 117 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 117 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g58" ), dvarint( "ui_fs_g57" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g58" ), dvarint( "ui_fs_g57" ) ) - min( dvarint( "ui_fs_g58" ), dvarint( "ui_fs_g57" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+		itemDef
+		{
+			rect 0 0 3 1.5 2 10
+			decoration
+			visible when ( ( ( 118 - dvarint( "ui_fs_gh" ) ) % 60 ) > 0 )
+			style 3
+			forecolor 0.4 1 0.4 0.9
+			background "white"
+			exp rect x ( -90 + ( ( 118 - dvarint( "ui_fs_gh" ) ) % 60 ) * 3 )
+			exp rect y ( -15.5 - max( dvarint( "ui_fs_g59" ), dvarint( "ui_fs_g58" ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+			exp rect h ( 1.5 + ( max( dvarint( "ui_fs_g59" ), dvarint( "ui_fs_g58" ) ) - min( dvarint( "ui_fs_g59" ), dvarint( "ui_fs_g58" ) ) ) * 34.5 / dvarint( "ui_fs_gm" ) )
+		}
+	}
+}

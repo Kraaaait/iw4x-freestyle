@@ -1,0 +1,50 @@
+// Freestyle for IW4x: written by make_hud_menus.py. The game's own menu, hidden while ui_fs_clean is 1.
+{
+    functionDef
+    {
+        name                        "FUNC_51"
+        value                       dvarbool("g_hardcore");
+    }
+    functionDef
+    {
+        name                        "FUNC_52"
+        value                       !FUNC_51();
+    }
+    functionDef
+    {
+        name                        "FUNC_57"
+        value                       inkillcam();
+    }
+    functionDef
+    {
+        name                        "FUNC_58"
+        value                       !FUNC_57();
+    }
+    functionDef
+    {
+        name                        "FUNC_65"
+        value                       spectatingclient() || spectatingfree();
+    }
+    functionDef
+    {
+        name                        "FUNC_66"
+        value                       !FUNC_65();
+    }
+    menuDef
+    {
+        name                        "hold_breath_hint"
+        rect                        0 -130 0 0 2 2
+        visible                     when((!adsjavelin() && FUNC_52() && FUNC_58() && FUNC_66()) && !dvarint("ui_fs_clean"));
+        itemDef
+        {
+            name                        "chRect"
+            rect                        0 0 0 0 0 0
+            decoration                  
+            type                        8
+            visible                     1
+            ownerdraw                   71
+            textscale                   0.375
+            textstyle                   3
+        }
+    }
+}

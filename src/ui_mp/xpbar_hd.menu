@@ -1,0 +1,386 @@
+// Freestyle for IW4x: written by make_hud_menus.py. The game's own menu, hidden while ui_fs_clean is 1.
+{
+    functionDef
+    {
+        name                        "FUNC_32"
+        value                       dvarbool("onlinegame") && dvarbool("xblive_privatematch");
+    }
+    functionDef
+    {
+        name                        "FUNC_33"
+        value                       !FUNC_32();
+    }
+    functionDef
+    {
+        name                        "FUNC_35"
+        value                       weaponname() == "ac130_105mm_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_36"
+        value                       weaponname() == "ac130_40mm_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_37"
+        value                       weaponname() == "ac130_25mm_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_38"
+        value                       FUNC_35() || FUNC_36() || FUNC_37();
+    }
+    functionDef
+    {
+        name                        "FUNC_39"
+        value                       weaponname() == "killstreak_ac130_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_40"
+        value                       weaponname() == "killstreak_helicopter_minigun_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_41"
+        value                       weaponname() == "killstreak_predator_missile_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_42"
+        value                       weaponname() == "heli_remote_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_43"
+        value                       adsjavelin();
+    }
+    functionDef
+    {
+        name                        "FUNC_44"
+        value                       dvarint("scr_gameended");
+    }
+    functionDef
+    {
+        name                        "FUNC_45"
+        value                       !FUNC_44();
+    }
+    functionDef
+    {
+        name                        "FUNC_47"
+        value                       FUNC_39() || FUNC_40() || FUNC_41() || FUNC_38() || FUNC_43() || FUNC_42() || missilecam();
+    }
+    functionDef
+    {
+        name                        "FUNC_48"
+        value                       !FUNC_47();
+    }
+    functionDef
+    {
+        name                        "FUNC_51"
+        value                       dvarbool("g_hardcore");
+    }
+    functionDef
+    {
+        name                        "FUNC_52"
+        value                       !FUNC_51();
+    }
+    functionDef
+    {
+        name                        "FUNC_53"
+        value                       ui_active();
+    }
+    functionDef
+    {
+        name                        "FUNC_54"
+        value                       !FUNC_53();
+    }
+    functionDef
+    {
+        name                        "FUNC_59"
+        value                       flashbanged();
+    }
+    functionDef
+    {
+        name                        "FUNC_60"
+        value                       !FUNC_59();
+    }
+    functionDef
+    {
+        name                        "FUNC_65"
+        value                       spectatingclient() || spectatingfree();
+    }
+    functionDef
+    {
+        name                        "FUNC_66"
+        value                       !FUNC_65();
+    }
+    functionDef
+    {
+        name                        "FUNC_73"
+        value                       selecting_location();
+    }
+    functionDef
+    {
+        name                        "FUNC_77"
+        value                       !isempjammed();
+    }
+    functionDef
+    {
+        name                        "FUNC_78"
+        value                       FUNC_54() && FUNC_52() && FUNC_60() && FUNC_48() && FUNC_77() && FUNC_45();
+    }
+    functionDef
+    {
+        name                        "FUNC_113"
+        value                       tablelookup("mp/rankTable.csv", 0, levelforexperience(getplayerdata("experience")), 2);
+    }
+    functionDef
+    {
+        name                        "FUNC_114"
+        value                       tablelookup("mp/rankTable.csv", 0, levelforexperience(getplayerdata("experience")), 7);
+    }
+    functionDef
+    {
+        name                        "FUNC_115"
+        value                       min((getplayerdata("experience") - FUNC_113()) / (FUNC_114() - FUNC_113()), 0.9999);
+    }
+    functionDef
+    {
+        name                        "FUNC_116"
+        value                       min((getplayerdata("restXPGoal") - FUNC_113()) / (FUNC_114() - FUNC_113()), 0.9999);
+    }
+    functionDef
+    {
+        name                        "FUNC_117"
+        value                       ((640 + (213.333 * dvarbool("widescreen"))) * getadjustedsafeareahorizontal());
+    }
+    functionDef
+    {
+        name                        "FUNC_121"
+        value                       ((FUNC_115() * 0.95) + 0.005 + int(FUNC_115() * 10) * 0.005) * FUNC_117();
+    }
+    functionDef
+    {
+        name                        "FUNC_122"
+        value                       ((FUNC_116() * 0.95) + 0.005 + int(FUNC_116() * 10) * 0.005) * FUNC_117();
+    }
+    functionDef
+    {
+        name                        "FUNC_123"
+        value                       (16 / (1 + (0.5 * dvarbool("widescreen")))) * getadjustedsafeareahorizontal();
+    }
+    menuDef
+    {
+        name                        "xpbar_hd"
+        rect                        0 0 640 480 8 8
+        visible                     when((FUNC_78() && !inkillcam() && !FUNC_73() && FUNC_66() && FUNC_33()) && !dvarint("ui_fs_clean"));
+        itemDef
+        {
+            rect                        0 -10.6667 0 10.6667 8 10
+            style                       3
+            decoration                  
+            visible                     1
+            textscale                   0.55
+            background                  "720_xpbar_empty"
+            exp rect w                  FUNC_117();
+        }
+        itemDef
+        {
+            rect                        0 -10.6667 853.333 10.6667 4 10
+            style                       3
+            decoration                  
+            visible                     1
+            textscale                   0.55
+            background                  "xpbar_stencilbase"
+        }
+        itemDef
+        {
+            rect                        0 -10.6667 0 10.6667 8 10
+            style                       3
+            decoration                  
+            visible                     1
+            textscale                   0.55
+            background                  "720_xpbar_outlineglow"
+            exp rect w                  FUNC_117();
+        }
+        itemDef
+        {
+            rect                        0 -10.6667 0 10.6667 8 10
+            style                       3
+            decoration                  
+            visible                     1
+            textscale                   0.55
+            forecolor                   1 1 1 0.85
+            background                  "720_xpbar_solid"
+            exp rect x                  FUNC_122() - FUNC_117();
+            exp rect w                  FUNC_117();
+        }
+        itemDef
+        {
+            rect                        0 -10.6667 0 10.6667 8 10
+            style                       3
+            decoration                  
+            visible                     when(FUNC_116() > FUNC_115());
+            textscale                   0.55
+            forecolor                   1 0.65 0 1
+            background                  "xpbar_solidfill"
+            exp rect x                  FUNC_122() - FUNC_117();
+            exp rect w                  FUNC_117();
+        }
+        itemDef
+        {
+            rect                        0 -10.6667 0 10.6667 8 10
+            style                       3
+            decoration                  
+            visible                     when(FUNC_116() > FUNC_115());
+            textscale                   0.55
+            background                  "xpbar_caprest"
+            exp rect x                  FUNC_122() - FUNC_123();
+            exp rect w                  FUNC_123();
+        }
+        itemDef
+        {
+            rect                        0 -10.6667 853.333 10.6667 4 10
+            style                       3
+            decoration                  
+            visible                     1
+            textscale                   0.55
+            background                  "xpbar_stencilbase"
+        }
+        itemDef
+        {
+            rect                        0 -10.6667 0 10.6667 8 10
+            style                       3
+            decoration                  
+            visible                     1
+            textscale                   0.55
+            background                  "720_xpbar"
+            exp rect w                  FUNC_117();
+        }
+        itemDef
+        {
+            rect                        0 -10.6667 0 10.6667 8 10
+            style                       3
+            decoration                  
+            visible                     1
+            textscale                   0.55
+            background                  "720_xpbar_fade"
+            exp rect x                  FUNC_121() - FUNC_117();
+            exp rect w                  FUNC_117();
+        }
+        itemDef
+        {
+            rect                        0 -10.6667 0 10.6667 8 10
+            style                       3
+            decoration                  
+            visible                     when(FUNC_116() > FUNC_115());
+            textscale                   0.55
+            background                  "xpbar_restfill"
+            exp rect x                  FUNC_121() - FUNC_117();
+            exp rect w                  FUNC_117();
+        }
+        itemDef
+        {
+            rect                        0 -10.6667 0 10.6667 8 10
+            style                       3
+            decoration                  
+            visible                     when(FUNC_116() <= FUNC_115());
+            textscale                   0.55
+            background                  "xpbar_xpfill"
+            exp rect x                  FUNC_121() - FUNC_117();
+            exp rect w                  FUNC_117();
+        }
+        itemDef
+        {
+            rect                        0 -10.6667 0 10.6667 8 10
+            style                       3
+            decoration                  
+            visible                     when(FUNC_115() >= 0.005);
+            textscale                   0.55
+            forecolor                   0 0 0 1
+            background                  "xpbar_capshadow"
+            exp rect x                  FUNC_121() - FUNC_123();
+            exp rect w                  FUNC_123();
+        }
+        itemDef
+        {
+            rect                        0 -10.6667 0 10.6667 8 10
+            style                       3
+            decoration                  
+            visible                     1
+            textscale                   0.55
+            background                  "720_xpbar_outline"
+            exp rect w                  FUNC_117();
+        }
+        itemDef
+        {
+            rect                        0 -10.6667 0 10.6667 8 10
+            style                       3
+            decoration                  
+            visible                     1
+            textscale                   0.55
+            forecolor                   1 1 1 0.55
+            background                  "720_xpbar_solid"
+            exp rect x                  FUNC_121() - FUNC_117();
+            exp rect w                  FUNC_117();
+        }
+        itemDef
+        {
+            rect                        0 -10.6667 0 10.6667 8 10
+            style                       3
+            decoration                  
+            visible                     when(FUNC_116() > FUNC_115());
+            textscale                   0.55
+            forecolor                   0.541176 0.937255 0.984314 1
+            background                  "xpbar_solidfill"
+            exp rect x                  FUNC_121() - FUNC_117();
+            exp rect w                  FUNC_117();
+        }
+        itemDef
+        {
+            rect                        0 -10.6667 0 10.6667 8 10
+            style                       3
+            decoration                  
+            visible                     when(FUNC_116() <= FUNC_115());
+            textscale                   0.55
+            forecolor                   0.913725 0.780392 0.458824 1
+            background                  "xpbar_solidfill"
+            exp rect x                  FUNC_121() - FUNC_117();
+            exp rect w                  FUNC_117();
+        }
+        itemDef
+        {
+            rect                        0 -10.6667 0 10.6667 8 10
+            style                       3
+            decoration                  
+            visible                     1
+            textscale                   0.55
+            background                  "720_xpbar_shadow"
+            exp rect w                  FUNC_117();
+        }
+        itemDef
+        {
+            rect                        0 -10.6667 0 10.6667 8 10
+            style                       3
+            decoration                  
+            visible                     1
+            textscale                   0.55
+            background                  "720_xpbar_solid"
+            exp rect x                  FUNC_121() - FUNC_117();
+            exp rect w                  FUNC_117();
+        }
+        itemDef
+        {
+            rect                        0 -10.6667 0 10.6667 8 10
+            style                       3
+            decoration                  
+            visible                     1
+            textscale                   0.55
+            forecolor                   0 0 0 1
+            background                  "xpbar_solidfill"
+            exp rect x                  FUNC_121() - FUNC_117();
+            exp rect w                  FUNC_117();
+        }
+    }
+}

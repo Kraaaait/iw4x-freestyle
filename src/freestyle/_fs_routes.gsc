@@ -79,6 +79,7 @@ setupPlayer()
 	self.fs.state = "off";
 	self.fs.ghost = true;
 	self.fs.line = true;
+	self.fs.clean = true;
 
 	// Which routes the menus are about: official, server or mine
 	self.fs.list = "server";
@@ -706,6 +707,14 @@ menu(response)
 			self freestyle\_fs_keys::toggle();
 			self saveOptions();
 			break;
+		case "meter":
+			self freestyle\_fs_keys::toggleGraph();
+			self saveOptions();
+			break;
+		case "clean":
+			self.fs.clean = !self.fs.clean;
+			self saveOptions();
+			break;
 	}
 
 	self updateDvars();
@@ -729,7 +738,7 @@ saveOptions()
 	class = self.fsClass;
 	if(class == "")
 		class = "usual";
-	fileWrite(self optionsFile(), "options|" + self.fs.ghost + " " + self.fs.line + " " + self.fsKeys.on + " " + class + "\n", "write");
+	fileWrite(self optionsFile(), "options|" + self.fs.ghost + " " + self.fs.line + " " + self.fsKeys.on + " " + class + " " + self.fs.clean + " " + self.fsKeys.graph + "\n", "write");
 }
 
 loadOptions()
@@ -752,6 +761,11 @@ loadOptions()
 	self.fsKeys.on = int(tokens[2]) == 1;
 	if(tokens.size > 3 && isDefined(level.classMap[tokens[3]]))
 		self.fsClass = tokens[3];
+	if(tokens.size > 5)
+	{
+		self.fs.clean = int(tokens[4]) == 1;
+		self.fsKeys.graph = int(tokens[5]) == 1;
+	}
 }
 
 updateDvars()
@@ -778,6 +792,11 @@ updateDvars()
 
 	self setClientDvars("ui_fs_route", name, "ui_fs_best", best, "ui_fs_mine", mine, "ui_fs_author", author, "ui_fs_moves", moves);
 	self setClientDvars("ui_fs_ghost", int(self.fs.ghost), "ui_fs_line", int(self.fs.line), "ui_fs_keys", int(self.fsKeys.on));
+
+	meter = "simple";
+	if(self.fsKeys.graph)
+		meter = "graph";
+	self setClientDvars("ui_fs_clean", int(self.fs.clean), "ui_fs_meter", meter);
 }
 
 movesText(moves)

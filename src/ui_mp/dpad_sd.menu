@@ -1,0 +1,180 @@
+// Freestyle for IW4x: written by make_hud_menus.py. The game's own menu, hidden while ui_fs_clean is 1.
+{
+    functionDef
+    {
+        name                        "FUNC_35"
+        value                       weaponname() == "ac130_105mm_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_36"
+        value                       weaponname() == "ac130_40mm_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_37"
+        value                       weaponname() == "ac130_25mm_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_38"
+        value                       FUNC_35() || FUNC_36() || FUNC_37();
+    }
+    functionDef
+    {
+        name                        "FUNC_39"
+        value                       weaponname() == "killstreak_ac130_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_40"
+        value                       weaponname() == "killstreak_helicopter_minigun_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_41"
+        value                       weaponname() == "killstreak_predator_missile_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_42"
+        value                       weaponname() == "heli_remote_mp";
+    }
+    functionDef
+    {
+        name                        "FUNC_43"
+        value                       adsjavelin();
+    }
+    functionDef
+    {
+        name                        "FUNC_44"
+        value                       dvarint("scr_gameended");
+    }
+    functionDef
+    {
+        name                        "FUNC_45"
+        value                       !FUNC_44();
+    }
+    functionDef
+    {
+        name                        "FUNC_47"
+        value                       FUNC_39() || FUNC_40() || FUNC_41() || FUNC_38() || FUNC_43() || FUNC_42() || missilecam();
+    }
+    functionDef
+    {
+        name                        "FUNC_48"
+        value                       !FUNC_47();
+    }
+    functionDef
+    {
+        name                        "FUNC_51"
+        value                       dvarbool("g_hardcore");
+    }
+    functionDef
+    {
+        name                        "FUNC_52"
+        value                       !FUNC_51();
+    }
+    functionDef
+    {
+        name                        "FUNC_53"
+        value                       ui_active();
+    }
+    functionDef
+    {
+        name                        "FUNC_54"
+        value                       !FUNC_53();
+    }
+    functionDef
+    {
+        name                        "FUNC_59"
+        value                       flashbanged();
+    }
+    functionDef
+    {
+        name                        "FUNC_60"
+        value                       !FUNC_59();
+    }
+    functionDef
+    {
+        name                        "FUNC_63"
+        value                       spectatingfree();
+    }
+    functionDef
+    {
+        name                        "FUNC_64"
+        value                       !FUNC_63();
+    }
+    functionDef
+    {
+        name                        "FUNC_73"
+        value                       selecting_location();
+    }
+    functionDef
+    {
+        name                        "FUNC_77"
+        value                       !isempjammed();
+    }
+    functionDef
+    {
+        name                        "FUNC_78"
+        value                       FUNC_54() && FUNC_52() && FUNC_60() && FUNC_48() && FUNC_77() && FUNC_45();
+    }
+    menuDef
+    {
+        name                        "dpad_sd"
+        rect                        0 -16 640 480 4 4
+        visible                     when((FUNC_78() && !FUNC_73() && FUNC_64()) && !dvarint("ui_fs_clean"));
+        itemDef
+        {
+            rect                        -61 -29 32 32 10 10
+            type                        8
+            visible                     1
+            ownerdraw                   173
+            textalign                   2
+            textalignx                  -21
+            textaligny                  -9
+            textscale                   0.3333
+            textstyle                   3
+            textfont                    10
+        }
+        itemDef
+        {
+            rect                        -61 -29 32 32 10 10
+            decoration                  
+            visible                     when(actionslotusable(3));
+            textalign                   1
+            textaligny                  35
+            textscale                   0.25
+            textstyle                   6
+            textfont                    6
+            forecolor                   1 1 0 1
+            exp text                    "^3" + keybinding("+actionslot 3");
+        }
+        itemDef
+        {
+            rect                        -61 -61 32 32 10 10
+            type                        8
+            visible                     1
+            ownerdraw                   174
+            textalignx                  -40
+            textaligny                  -5
+            textscale                   0.3333
+            textstyle                   3
+            textfont                    10
+        }
+        itemDef
+        {
+            rect                        -61 -61 32 32 10 10
+            decoration                  
+            visible                     when(actionslotusable(4));
+            textalign                   1
+            textaligny                  35
+            textscale                   0.25
+            textstyle                   6
+            textfont                    6
+            forecolor                   1 1 0 1
+            exp text                    "^3" + keybinding("+actionslot 4");
+        }
+    }
+}
