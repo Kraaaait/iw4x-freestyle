@@ -2,13 +2,13 @@
 // knife lunges, and a score for linked moves. In the spirit of Freestyle for
 // Deadlock by Daniel Kapadia (hyperline.gg).
 //
-// Keys:
-//   actionslot 1 (N)   the menu, or a checkpoint while recording
-//   actionslot 2 (5)   back to the start of the route, or to the practice spot
-//                      without one; the finish while recording
-//   actionslot 3 (3)   back to the start, and while recording that starts the
-//                      recording over
-//   actionslot 4 (4)   back to the last checkpoint, or to the start without one
+// Keys, which do the same whether the player races, records or neither:
+//   actionslot 1 (N)   the menu; while recording the one to finish with
+//   actionslot 2 (5)   back to the last checkpoint, or to the start without one
+//   actionslot 3 (3)   saves the place: a checkpoint of the recording, or the
+//                      practice spot off a route
+//   actionslot 4 (4)   back to the start of the route or the recording, or to
+//                      the practice spot
 //
 // fs_weapons: what everyone has who didn't pick a class, without "_mp", the last
 // one in hand
@@ -54,6 +54,8 @@ init()
 
 	precacheMenu("fs");
 	precacheMenu("fs_bots");
+	precacheMenu("fs_class");
+	precacheMenu("fs_rec");
 	precacheMenu("fs_options");
 
 	level.fsGameDamage = level.callbackPlayerDamage;
@@ -145,7 +147,7 @@ onMenuResponse()
 		self waittill("menuresponse", menu, response);
 		if(freestyle\_fs_rules::isAnswer(response))
 			self freestyle\_fs_rules::answer(response);
-		else if(menu == "fs" || menu == "fs_bots" || menu == "fs_options")
+		else if(menu == "fs" || menu == "fs_rec" || menu == "fs_bots" || menu == "fs_class" || menu == "fs_options")
 			self freestyle\_fs_routes::menu(response);
 		else if(menu == "fs_map")
 			self freestyle\_fs_map::menu(response);
@@ -171,13 +173,13 @@ watchKey(key, command)
 		self freestyle\_fs_fly::stop();
 
 		if(key == "fs_key2")
-			self freestyle\_fs_routes::finishOrRetry();
-		else if(key == "fs_key3")
-			self freestyle\_fs_routes::retry();
-		else if(key == "fs_key4")
 			self freestyle\_fs_routes::toCheckpoint();
+		else if(key == "fs_key3")
+			self freestyle\_fs_routes::savePlace();
+		else if(key == "fs_key4")
+			self freestyle\_fs_routes::retry();
 		else if(self freestyle\_fs_routes::recording())
-			self freestyle\_fs_routes::addGate();
+			self freestyle\_fs_routes::pause();
 		else
 			self openPopupMenu("fs");
 	}
@@ -206,7 +208,7 @@ onPlayerSpawned()
 
 			// The options menu can be the first one they open.
 			self freestyle\_fs_routes::updateDvars();
-			self iPrintlnBold("^2Freestyle^7   [{+actionslot 1}] menu   [{+actionslot 2}] back to the start");
+			self iPrintlnBold("^2Freestyle^7   [{+actionslot 1}] menu   [{+actionslot 4}] back to the start");
 		}
 	}
 }

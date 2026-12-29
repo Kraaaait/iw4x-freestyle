@@ -90,8 +90,8 @@ iwfx 3
 	};
 	alphaGraph 2
 	{
-		{ 0 0.5 1 0.5 }
-		{ 0 0.5 1 0.5 }
+		{ 0 0.39 1 0.39 }
+		{ 0 0.39 1 0.39 }
 	};
 	lightingFrac 0;
 	useItemClip 0;

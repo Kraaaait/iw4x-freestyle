@@ -25,18 +25,23 @@ You need the 64-bit version of IW4x.
 
 ## Controls
 
-| Key | On a route | While recording |
-| --- | --- | --- |
-| Action slot 1 (N) | Menu | Set a checkpoint |
-| Action slot 2 (5) | Back to the start | Finish and save |
-| Action slot 3 (3) | Back to the start | Start the recording over |
-| Action slot 4 (4) | Back to the last checkpoint | Back to the last checkpoint |
+| Key | What it does |
+| --- | --- |
+| Action slot 1 (N) | Menu |
+| Action slot 2 (5) | Back to the last checkpoint, or to the start without one |
+| Action slot 3 (3) | Save this place: a checkpoint while recording, a practice spot when you're not on a route |
+| Action slot 4 (4) | Back to the start, or to the practice spot |
 
-The keys in brackets are the game's defaults. Going back to a checkpoint gives you the direction and speed you had there. The clock keeps running, and each time is saved with its number of respawns. The line and the ghost only show the sections that worked. With a grenade launcher or a shotgun under your weapon, action slot 3 switches to that instead.
+The keys in brackets are the game's defaults, and you can change them under Options > Freestyle. With a grenade launcher or a shotgun under your weapon, action slot 3 switches to that instead, but the menu can save the place too.
 
-Under Options > Freestyle, or with O in the menu, you can:
+To finish a recording, open the menu on the ground. The clock stops, and you can save the route, start over, discard the recording or close the menu to go on.
+
+Going back to a checkpoint gives you the direction and speed you had there. The clock keeps running, and each time is saved with its number of respawns. The line and the ghost only show the sections that worked.
+
+Under Options > Freestyle, or with 5 in the menu, you can also:
 
 - turn off the ghost, the path line, and the keys and speed
+- set how solid the path line is, from 10 to 100%
 - show your speed as a number, or also as a graph of the last 6 seconds
 - hide the game's own HUD except the minimap ("Clean screen", on by default)
 
@@ -66,7 +71,7 @@ Routes are text files in `mods/freestyle/scriptdata/freestyle/`:
 ## Source
 
 - `src/`: the scripts and menus that go into `z_freestyle.iwd`
-- `tools/`: Python scripts that write `fs.menu`, `fs_bots.menu`, `fs_fps.menu`, `fs_map.menu` and the HUD menus; edit these instead of the menus
+- `tools/`: Python scripts that write `fs.menu`, `fs_bots.menu`, `fs_class.menu`, `fs_rec.menu`, `fs_fps.menu`, `fs_map.menu` and the HUD menus; edit these instead of the menus
 - `effects/`: the green line, built into `mod.ff`
 
 `effects/mod.ff` is already built. You only need this to change the line:

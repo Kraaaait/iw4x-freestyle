@@ -17,9 +17,13 @@ init()
 	level.fsFx["start"] = loadfx("misc/ui_flagbase_silver");
 	level.fsFx["finish"] = loadfx("misc/ui_flagbase_gold");
 
-	// The same line, in finer and in longer steps.
-	level.fsFx["line"] = loadfx("freestyle/line");
-	level.fsFx["line_long"] = loadfx("freestyle/line_long");
+	// The same line, in finer and in longer steps. An effect can't change how see
+	// through it is, so there is one for every opacity.
+	for(percent = 10; percent <= 100; percent += 10)
+	{
+		level.fsFx["line" + percent] = loadfx("freestyle/line_" + percent);
+		level.fsFx["line_long" + percent] = loadfx("freestyle/line_long_" + percent);
+	}
 
 	// How many seconds the effects stay, as the make.py of mod.ff has it.
 	level.fsLineLife = 12;
@@ -189,16 +193,46 @@ keepLine(path)
 	self endon("fs_line_drop");
 
 	self.fsLineOf = path;
+	early = false;
 	for(;;)
 	{
+		// Models that still draw another one stop.
+		opacity = self.fs.opacity;
+		self.fsLineOpacity = opacity;
 		for(i = 0; i < path.steps.size - 1; i += path.part)
-			level thread drawLine(path, i, self);
-		wait path.every;
+			level thread drawLine(path, i, self, opacity);
+
+		// A new opacity doesn't wait for the line to fade. But only once in a while,
+		// as both lines are there until the old one is gone.
+		drawn = getTime();
+		early = !early && self otherOpacity(opacity, path.every);
+		if(!early)
+			wait max(0.05, path.every - (getTime() - drawn) / 1000);
 	}
 }
 
+// Whether the player picks another opacity within so many seconds, and stays
+// with it for a second.
+otherOpacity(opacity, seconds)
+{
+	from = getTime();
+	last = opacity;
+	same = 0;
+	while(getTime() - from < seconds * 1000 - 150)
+	{
+		wait 0.1;
+		same += 0.1;
+		if(self.fs.opacity != last)
+			same = 0;
+		last = self.fs.opacity;
+		if(last != opacity && same >= 0.95)
+			return true;
+	}
+	return false;
+}
+
 // From one step on, up to where the next model starts.
-drawLine(path, from, player)
+drawLine(path, from, player, opacity)
 {
 	steps = path.steps;
 	to = int(min(from + path.part, steps.size - 1));
@@ -210,10 +244,10 @@ drawLine(path, from, player)
 	// The player has to know the model before the effect can be on it.
 	wait 0.1;
 	if(isDefined(player))
-		playFxOnTagForClients(level.fsFx[path.fx], ent, "tag_origin", player);
+		playFxOnTagForClients(level.fsFx[path.fx + opacity], ent, "tag_origin", player);
 	wait 0.05;
 
-	for(i = from + 1; i <= to && isDefined(player) && player hasLine(path); i++)
+	for(i = from + 1; i <= to && isDefined(player) && player hasLine(path) && player.fsLineOpacity == opacity; i++)
 	{
 		// Exactly from the one to the next, wherever the model has got to.
 		ent.origin = steps[i - 1].origin;

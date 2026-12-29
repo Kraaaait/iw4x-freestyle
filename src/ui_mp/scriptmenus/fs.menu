@@ -3,7 +3,7 @@
 	menuDef
 	{
 		name "fs"
-		rect 6 130 250 292 1 1
+		rect 6 146 250 260 1 1
 		style 1
 		focuscolor 1 1 1 1
 		popup
@@ -31,7 +31,14 @@
 		}
 		execKey "1"
 		{
-			scriptMenuResponse "race";
+			if ( dvarInt( "ui_fs_racing" ) == 0 )
+			{
+				scriptMenuResponse "race";
+			}
+			if ( dvarInt( "ui_fs_racing" ) == 1 )
+			{
+				scriptMenuResponse "leave";
+			}
 			close self;
 		}
 		execKey "2"
@@ -41,33 +48,23 @@
 		}
 		execKey "3"
 		{
-			scriptMenuResponse "spot";
+			scriptMenuResponse "bots";
 			close self;
 		}
 		execKey "4"
 		{
-			scriptMenuResponse "leave";
+			scriptMenuResponse "classes";
 			close self;
 		}
 		execKey "5"
 		{
-			scriptMenuResponse "bots";
+			setLocalVarBool ui_fs_alone 1;
+			scriptMenuResponse "options";
 			close self;
 		}
 		execKey "6"
 		{
-			scriptMenuResponse "class";
-			close self;
-		}
-		execKey "7"
-		{
-			scriptMenuResponse "usual";
-			close self;
-		}
-		execKey "o"
-		{
-			setLocalVarBool ui_fs_alone 1;
-			scriptMenuResponse "options";
+			scriptMenuResponse "spot";
 			close self;
 		}
 		itemDef
@@ -82,7 +79,7 @@
 		}
 		itemDef
 		{
-			rect -4 -4 250 292 0 0
+			rect -4 -4 250 260 0 0
 			type 1
 			visible 1
 			action
@@ -91,7 +88,7 @@
 		}
 		itemDef
 		{
-			rect -2 -2 254 296 1 1
+			rect -2 -2 254 264 1 1
 			style 3
 			decoration
 			border 1
@@ -103,7 +100,7 @@
 		}
 		itemDef
 		{
-			rect 0 0 250 292 1 1
+			rect 0 0 250 260 1 1
 			style 3
 			decoration
 			visible 1
@@ -192,12 +189,23 @@
 		{
 			rect 16 140 0 0 0 0
 			decoration
-			visible 1
+			visible when ( dvarInt( "ui_fs_racing" ) == 0 )
 			textaligny 8
 			textscale 0.375
 			textstyle 3
 			textfont 1
 			text "1. Race this route"
+		}
+		itemDef
+		{
+			rect 16 140 0 0 0 0
+			decoration
+			visible when ( dvarInt( "ui_fs_racing" ) == 1 )
+			textaligny 8
+			textscale 0.375
+			textstyle 3
+			textfont 1
+			text "1. Leave the route"
 		}
 		itemDef
 		{
@@ -219,7 +227,7 @@
 			textscale 0.375
 			textstyle 3
 			textfont 1
-			text "3. Set practice spot here"
+			text "3. Bots"
 		}
 		itemDef
 		{
@@ -230,7 +238,7 @@
 			textscale 0.375
 			textstyle 3
 			textfont 1
-			text "4. Leave the route"
+			text "4. Class"
 		}
 		itemDef
 		{
@@ -241,7 +249,7 @@
 			textscale 0.375
 			textstyle 3
 			textfont 1
-			text "5. Bots"
+			text "5. Options and keys"
 		}
 		itemDef
 		{
@@ -252,33 +260,11 @@
 			textscale 0.375
 			textstyle 3
 			textfont 1
-			text "6. Pick a class"
+			text "6. Set a practice spot here"
 		}
 		itemDef
 		{
 			rect 16 236 0 0 0 0
-			decoration
-			visible 1
-			textaligny 8
-			textscale 0.375
-			textstyle 3
-			textfont 1
-			text "7. Back to the usual weapons"
-		}
-		itemDef
-		{
-			rect 16 252 0 0 0 0
-			decoration
-			visible 1
-			textaligny 8
-			textscale 0.375
-			textstyle 3
-			textfont 1
-			text "O. Options"
-		}
-		itemDef
-		{
-			rect 16 268 0 0 0 0
 			decoration
 			visible 1
 			textaligny 8

@@ -79,6 +79,7 @@ setupPlayer()
 	self.fs.state = "off";
 	self.fs.ghost = true;
 	self.fs.line = true;
+	self.fs.opacity = 80;
 	self.fs.clean = true;
 
 	// Which routes the menus are about: official, server or mine
@@ -632,13 +633,41 @@ mayRecord()
 
 menu(response)
 {
+	if(getSubStr(response, 0, 7) == "opacity")
+	{
+		// The slider has it already, setting it again would pull at it.
+		self setOpacity(int(getSubStr(response, 7)));
+		return;
+	}
+
 	switch(response)
 	{
 		case "map":
 			self freestyle\_fs_map::open();
 			break;
+		case "resume":
+			self resume();
+			break;
+		case "save":
+			self save();
+			break;
+		case "again":
+			if(self recording())
+				self retry();
+			break;
+		case "discard":
+			if(self recording())
+				self cancel("Recording ^1discarded");
+			break;
+		case "gate":
+			self resume();
+			self savePlace();
+			break;
 		case "bots":
 			self openPopupMenu("fs_bots");
+			break;
+		case "classes":
+			self openPopupMenu("fs_class");
 			break;
 		case "options":
 			self openPopupMenu("fs_options");
@@ -684,10 +713,7 @@ menu(response)
 			self freestyle\_fs_bots::removeAimed();
 			break;
 		case "spot":
-			if(!self canStart())
-				break;
-			self.fs.spot = self hereAsStart();
-			self iPrintln("Practice spot ^2set^7, [{+actionslot 2}] takes you back");
+			self savePlace();
 			break;
 		case "ghost":
 			self.fs.ghost = !self.fs.ghost;
@@ -738,7 +764,21 @@ saveOptions()
 	class = self.fsClass;
 	if(class == "")
 		class = "usual";
-	fileWrite(self optionsFile(), "options|" + self.fs.ghost + " " + self.fs.line + " " + self.fsKeys.on + " " + class + " " + self.fs.clean + " " + self.fsKeys.graph + "\n", "write");
+	fileWrite(self optionsFile(), "options|" + self.fs.ghost + " " + self.fs.line + " " + self.fsKeys.on + " " + class + " " + self.fs.clean + " " + self.fsKeys.graph + " " + self.fs.opacity + "\n", "write");
+}
+
+// From the slider in the options, which has more steps than there are effects.
+setOpacity(percent)
+{
+	if(!isOpacity(percent) || percent == self.fs.opacity)
+		return;
+	self.fs.opacity = percent;
+	self saveOptions();
+}
+
+isOpacity(percent)
+{
+	return percent >= 10 && percent <= 100 && percent % 10 == 0;
 }
 
 loadOptions()
@@ -766,6 +806,8 @@ loadOptions()
 		self.fs.clean = int(tokens[4]) == 1;
 		self.fsKeys.graph = int(tokens[5]) == 1;
 	}
+	if(tokens.size > 6 && isOpacity(int(tokens[6])))
+		self.fs.opacity = int(tokens[6]);
 }
 
 updateDvars()
@@ -796,7 +838,7 @@ updateDvars()
 	meter = "simple";
 	if(self.fsKeys.graph)
 		meter = "graph";
-	self setClientDvars("ui_fs_clean", int(self.fs.clean), "ui_fs_meter", meter);
+	self setClientDvars("ui_fs_clean", int(self.fs.clean), "ui_fs_meter", meter, "ui_fs_opacity", self.fs.opacity, "ui_fs_racing", int(isDefined(self.fs.route)));
 }
 
 movesText(moves)
@@ -919,6 +961,7 @@ toStart(start)
 	self setOrigin(start.origin);
 	self setPlayerAngles((start.pitch, start.yaw, 0));
 	self.fs.previous = undefined;
+	self unpause();
 	self freestyle\_fs_class::refill();
 	self freestyle\_fs_flow::startOver();
 }
@@ -946,6 +989,8 @@ retry()
 
 	if(isDefined(self.fs.spot))
 		self toStart(self.fs.spot);
+	else
+		self iPrintln("Nowhere to go back to yet, [{+actionslot 3}] sets a practice spot");
 }
 
 // What it takes to go on from here later.
@@ -975,6 +1020,7 @@ toCheckpoint()
 
 	mark = f.mark;
 	f.respawns++;
+	self unpause();
 
 	// Cuts the section that didn't work, but not the time it took.
 	frames = [];
@@ -990,6 +1036,12 @@ toCheckpoint()
 	}
 	frames[last].time = getTime() - f.startTime;
 	f.frames = frames;
+	self goOnFrom(mark);
+}
+
+goOnFrom(mark)
+{
+	f = self.fs;
 	f.frameTime = getTime();
 	f.moves = mark.moves;
 	self.fsRules.fastest = mark.fastest;
@@ -1009,6 +1061,7 @@ toCheckpoint()
 // Stops a run or a recording. The player stays on the route.
 cancel(why)
 {
+	self unpause();
 	switch(self.fs.state)
 	{
 		case "run":
@@ -1031,6 +1084,7 @@ cancel(why)
 leave()
 {
 	self freestyle\_fs_ghost::stop();
+	self unpause();
 	self.fs.state = "off";
 	self.fs.route = undefined;
 	self showState();
@@ -1146,13 +1200,75 @@ arm()
 	self.fs.state = "armed";
 	self showState();
 	self iPrintlnBold("Recording starts when you ^2move");
-	self iPrintlnBold("[{+actionslot 1}] checkpoint   [{+actionslot 2}] finish");
-	self iPrintlnBold("[{+actionslot 4}] back to the checkpoint   [{+actionslot 3}] start over");
+	self iPrintlnBold("[{+actionslot 3}] checkpoint   [{+actionslot 2}] back to it");
+	self iPrintlnBold("[{+actionslot 1}] finish   [{+actionslot 4}] start over");
 }
 
 recording()
 {
-	return self.fs.state == "record";
+	return self.fs.state == "armed" || self.fs.state == "record";
+}
+
+// Opens the menu to finish with. The clock stops as soon as the player is on the
+// ground, and the recording goes on from there if they close the menu.
+pause()
+{
+	self.fs.pausing = true;
+	if(self.fs.state == "record" && self isOnGround())
+		self hold();
+	self openPopupMenu("fs_rec");
+}
+
+hold()
+{
+	f = self.fs;
+	if(isDefined(f.paused))
+		return;
+	self addFrame();
+	f.paused = self hereAsMark();
+	f.paused.time = getTime() - f.startTime;
+	self showState();
+}
+
+unpause()
+{
+	self.fs.pausing = undefined;
+	self.fs.paused = undefined;
+}
+
+resume()
+{
+	f = self.fs;
+	mark = f.paused;
+	self unpause();
+	if(!isDefined(mark))
+		return;
+	f.startTime = getTime() - mark.time;
+	self goOnFrom(mark);
+}
+
+// A checkpoint of the recording, or the practice spot.
+savePlace()
+{
+	if(!self canStart())
+		return;
+
+	switch(self.fs.state)
+	{
+		case "record":
+			self addGate();
+			return;
+		case "armed":
+			self iPrintln("Move first, the recording hasn't started yet");
+			return;
+	}
+	if(isDefined(self.fs.route))
+	{
+		self iPrintln("Leave the route to set a practice spot");
+		return;
+	}
+	self.fs.spot = self hereAsStart();
+	self iPrintln("Practice spot ^2set^7, [{+actionslot 4}] takes you back");
 }
 
 hereAsStart()
@@ -1194,14 +1310,6 @@ addGate()
 	self playLocalSound("mouse_click");
 }
 
-finishOrRetry()
-{
-	if(self.fs.state == "record")
-		self save();
-	else
-		self retry();
-}
-
 // When the player came near the checkpoint they set, which is when it counts for
 // the others.
 gateTime()
@@ -1228,19 +1336,28 @@ arrival(frames, i, center, radius)
 	return int(frames[i].time + (frames[i + 1].time - frames[i].time) * enter);
 }
 
-// The recording ends where the player is, at the time they got there: waiting
-// before the key doesn't count.
+// The recording ends where the player paused it, at the time they got there:
+// waiting before the key doesn't count.
 save()
 {
 	f = self.fs;
-	if(!(self isOnGround()))
+	if(!self recording())
+		return;
+	mark = f.paused;
+	if(!isDefined(mark))
 	{
-		self iPrintln("Stand on the ^1ground^7 to finish");
+		self unpause();
+		if(f.state == "armed")
+			self iPrintln("Move first, the recording hasn't started yet");
+		else
+			self iPrintln("Stand on the ^1ground^7 to finish");
 		return;
 	}
-	self addFrame();
 
-	finish = self.origin;
+	// If it can't be saved, it goes on.
+	self resume();
+
+	finish = mark.origin;
 	last = lastOutside(f.frames, f.frames.size - 1, finish, level.fsFinishRadius);
 
 	if(last < 0)
@@ -1328,7 +1445,7 @@ save()
 	self showState();
 	self updateDvars();
 	self iPrintlnBold("Route saved: ^2" + timeText(ms) + "^7" + respawnsText(f.respawns));
-	self iPrintlnBold("[{+actionslot 2}] race it");
+	self iPrintlnBold("[{+actionslot 4}] race it");
 }
 
 freeId(list)
@@ -1376,6 +1493,9 @@ update()
 	if(f.state == "off" || f.state == "done")
 		return;
 
+	if(isDefined(f.paused))
+		return;
+
 	before = f.previous;
 	f.previous = self.origin;
 	if(!isDefined(before))
@@ -1407,6 +1527,12 @@ update()
 
 	if(getTime() - f.frameTime >= 100)
 		self addFrame();
+
+	if(isDefined(f.pausing) && self isOnGround())
+	{
+		self hold();
+		return;
+	}
 
 	if(f.state == "run")
 	{
@@ -1467,7 +1593,7 @@ checkGate(before)
 	f.next++;
 	f.mark = self hereAsMark();
 	if(i == 0)
-		self iPrintln("[{+actionslot 4}] takes you back to the last ^2checkpoint");
+		self iPrintln("[{+actionslot 2}] takes you back to the last ^2checkpoint");
 	if(isDefined(f.route.splits[i]))
 		self showSplit(f.splits[i] - f.route.splits[i]);
 	self showGates();
@@ -1692,11 +1818,17 @@ showState()
 			hud["time"] setTenthsTimerUp(self startedAt());
 			break;
 		case "record":
-			hud["state"] setText("Recording   [{+actionslot 4}] checkpoint   [{+actionslot 3}] start over");
+			if(isDefined(self.fs.paused))
+			{
+				hud["state"] setText("Recording paused");
+				hud["time"] setValue(int(self.fs.paused.time / 100) / 10);
+				break;
+			}
+			hud["state"] setText("Recording   [{+actionslot 3}] checkpoint   [{+actionslot 1}] finish");
 			hud["time"] setTenthsTimerUp(self startedAt());
 			break;
 		case "done":
-			hud["state"] setText("[{+actionslot 2}] Start again");
+			hud["state"] setText("[{+actionslot 4}] Start again");
 			if(isDefined(self.fs.finishTime))
 				hud["time"] setValue(self.fs.finishTime / 1000);
 			else

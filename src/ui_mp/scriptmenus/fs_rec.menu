@@ -1,0 +1,156 @@
+// Freestyle for IW4x: the menu while recording.
+{
+	menuDef
+	{
+		name "fs_rec"
+		rect 6 214 250 124 1 1
+		style 1
+		focuscolor 1 1 1 1
+		popup
+		visible 1
+		onOpen
+		{
+			setLocalVarInt ui_centerPopup 1;
+			setDvar cl_bypassMouseInput 1;
+			scriptMenuResponse "open";
+		}
+		onClose
+		{
+			play "mouse_click";
+			setLocalVarInt ui_centerPopup 0;
+			setDvar cl_bypassMouseInput 0;
+			scriptMenuResponse "resume";
+		}
+		onESC
+		{
+			close self;
+		}
+		execKey "1"
+		{
+			scriptMenuResponse "save";
+			close self;
+		}
+		execKey "2"
+		{
+			scriptMenuResponse "again";
+			close self;
+		}
+		execKey "3"
+		{
+			scriptMenuResponse "discard";
+			close self;
+		}
+		execKey "4"
+		{
+			scriptMenuResponse "gate";
+			close self;
+		}
+		itemDef
+		{
+			rect -600 -800 2000 2000 0 0
+			type 1
+			visible 1
+			action
+			{
+				close self;
+			}
+		}
+		itemDef
+		{
+			rect -4 -4 250 124 0 0
+			type 1
+			visible 1
+			action
+			{
+			}
+		}
+		itemDef
+		{
+			rect -2 -2 254 128 1 1
+			style 3
+			decoration
+			border 1
+			borderSize 2
+			visible 1
+			forecolor 0.2 0.2 0.22 0.65
+			bordercolor 0.4 0.405 0.42 1
+			background "white"
+		}
+		itemDef
+		{
+			rect 0 0 250 124 1 1
+			style 3
+			decoration
+			visible 1
+			forecolor 1 1 1 0.7
+			background "gradient_bottom"
+		}
+		itemDef
+		{
+			rect 125 2 0 0 1 1
+			decoration
+			visible 1
+			textalign 5
+			textscale 0.4583
+			textstyle 6
+			textfont 1
+			forecolor 0.69 0.69 0.69 1
+			text "Recording paused"
+		}
+		itemDef
+		{
+			rect 16 36 0 0 0 0
+			decoration
+			visible 1
+			textaligny 8
+			textscale 0.375
+			textstyle 3
+			textfont 1
+			text "1. Finish and save"
+		}
+		itemDef
+		{
+			rect 16 52 0 0 0 0
+			decoration
+			visible 1
+			textaligny 8
+			textscale 0.375
+			textstyle 3
+			textfont 1
+			text "2. Start over"
+		}
+		itemDef
+		{
+			rect 16 68 0 0 0 0
+			decoration
+			visible 1
+			textaligny 8
+			textscale 0.375
+			textstyle 3
+			textfont 1
+			text "3. Discard"
+		}
+		itemDef
+		{
+			rect 16 84 0 0 0 0
+			decoration
+			visible 1
+			textaligny 8
+			textscale 0.375
+			textstyle 3
+			textfont 1
+			text "4. Set a checkpoint here"
+		}
+		itemDef
+		{
+			rect 16 100 0 0 0 0
+			decoration
+			visible 1
+			textaligny 8
+			textscale 0.375
+			textstyle 3
+			textfont 1
+			text "ESC. Continue"
+		}
+	}
+}

@@ -1,5 +1,23 @@
 >game,IW4MS
 
-fx,freestyle/line
-fx,freestyle/line_long
+fx,freestyle/line_10
+fx,freestyle/line_long_10
+fx,freestyle/line_20
+fx,freestyle/line_long_20
+fx,freestyle/line_30
+fx,freestyle/line_long_30
+fx,freestyle/line_40
+fx,freestyle/line_long_40
+fx,freestyle/line_50
+fx,freestyle/line_long_50
+fx,freestyle/line_60
+fx,freestyle/line_long_60
+fx,freestyle/line_70
+fx,freestyle/line_long_70
+fx,freestyle/line_80
+fx,freestyle/line_long_80
+fx,freestyle/line_90
+fx,freestyle/line_long_90
+fx,freestyle/line_100
+fx,freestyle/line_long_100
 fx,freestyle/fly

@@ -1,7 +1,9 @@
 // Freestyle for IW4x: a page in the game's options, also from our own menu.
 //
 // The game shows ui_fs_ghost, ui_fs_line, ui_fs_keys, ui_fs_meter and
-// ui_fs_clean, but _fs_routes.gsc has the real ones, sets these after every change and keeps them for the player.
+// ui_fs_clean, but _fs_routes.gsc has the real ones, sets these after every change
+// and keeps them for the player. The slider sets ui_fs_opacity itself, and tells the
+// server on a click, when the mouse leaves it and when the menu closes.
 #include "ui/menudef.h"
 #include "ui_mp/main.inc"
 #include "ui_mp/pc_options.inc"
@@ -19,7 +21,28 @@
 	setLocalVarBool									ui_hint_display 1; \
 	scriptMenuResponse								"open";
 
+#define OPACITY										int((dvarInt("ui_fs_opacity") + 5) / 10)
+
+#define SEND_IF(tenth, answer) \
+	if (OPACITY == tenth) \
+	{ \
+		scriptMenuResponse							answer; \
+	}
+
+#define SEND_OPACITY \
+	SEND_IF(1, "opacity10") \
+	SEND_IF(2, "opacity20") \
+	SEND_IF(3, "opacity30") \
+	SEND_IF(4, "opacity40") \
+	SEND_IF(5, "opacity50") \
+	SEND_IF(6, "opacity60") \
+	SEND_IF(7, "opacity70") \
+	SEND_IF(8, "opacity80") \
+	SEND_IF(9, "opacity90") \
+	SEND_IF(10, "opacity100")
+
 #define ON_MENU_CLOSE \
+	SEND_OPACITY \
 	setLocalVarBool									ui_hint_display 0;
 
 #define ON_MENU_ESC \
@@ -53,9 +76,29 @@
 
 		PC_OPTIONS_DVARYESNO_RAW(0, "Ghost", "ui_fs_ghost", scriptMenuResponse "ghost";, "The best run on the route, running along with you.", when(0), 1)
 		PC_OPTIONS_DVARYESNO_RAW(1, "Path line", "ui_fs_line", scriptMenuResponse "line";, "The green line along the route.", when(0), 1)
-		PC_OPTIONS_DVARYESNO_RAW(2, "Keys and speed", "ui_fs_keys", scriptMenuResponse "keys";, "The keys you hold and your speed, on the screen.", when(0), 1)
-		PC_OPTIONS_STRLIST_RAW(3, "Speed meter", "ui_fs_meter", {"Simple"; "simple"; "Graph"; "graph"}, scriptMenuResponse "meter";, "Only the number, or also a graph of the last 6 seconds.", when(!dvarInt("ui_fs_keys")), 1)
-		PC_OPTIONS_DVARYESNO_RAW(4, "Clean screen", "ui_fs_clean", scriptMenuResponse "clean";, "Hides the game's own HUD, except the minimap.", when(0), 1)
+		PC_OPTIONS_DVARSLIDER_RAW(2, "Line opacity", "ui_fs_opacity", 80, 10, 100, setLocalVarBool ui_hint_display 1; setLocalVarString ui_hint_text "How solid the path line is. The old line takes a few seconds to go.";, setLocalVarBool ui_hint_display 0; setLocalVarString ui_hint_text "@NULL_EMPTY"; SEND_OPACITY, SEND_OPACITY, when(!dvarInt("ui_fs_line")), 1, 0)
+		itemDef
+		{
+			rect									CHOICE_CONTROL_X CHOICE_Y(2) 344 20 HORIZONTAL_ALIGN_LEFT VERTICAL_ALIGN_TOP
+			foreColor								CHOICE_TEXTCOLOR
+			textFont								UI_FONT_SMALL
+			textAlign								ITEM_ALIGN_TOP_RIGHT
+			textAlignX								-170
+			textScale								CHOICE_TEXTSIZE
+			decoration
+			visible									1
+			exp										text(OPACITY * 10 + "%")
+		}
+		PC_OPTIONS_DVARYESNO_RAW(3, "Keys and speed", "ui_fs_keys", scriptMenuResponse "keys";, "The keys you hold and your speed, on the screen.", when(0), 1)
+		PC_OPTIONS_STRLIST_RAW(4, "Speed meter", "ui_fs_meter", {"Simple"; "simple"; "Graph"; "graph"}, scriptMenuResponse "meter";, "Only the number, or also a graph of the last 6 seconds.", when(!dvarInt("ui_fs_keys")), 1)
+		PC_OPTIONS_DVARYESNO_RAW(5, "Clean screen", "ui_fs_clean", scriptMenuResponse "clean";, "Hides the game's own HUD, except the minimap.", when(0), 1)
+
+		// The game keeps these like all other keys.
+		PC_OPTIONS_KEYBINDSTATUS
+		PC_OPTIONS_KEYBINDING(7, "Menu, finish recording", "+actionslot 1")
+		PC_OPTIONS_KEYBINDING(8, "Back to checkpoint", "+actionslot 2")
+		PC_OPTIONS_KEYBINDING(9, "Set checkpoint or spot", "+actionslot 3")
+		PC_OPTIONS_KEYBINDING(10, "Restart", "+actionslot 4")
 
 		PC_OPTIONS_BUTTON_BACK(ON_MENU_ESC)
 	}
