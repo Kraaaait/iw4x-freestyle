@@ -660,8 +660,15 @@ menu(response)
 				self cancel("Recording ^1discarded");
 			break;
 		case "gate":
+			if(!isDefined(self.fs.paused))
+			{
+				self unpause();
+				self savePlace();
+				break;
+			}
+			// They stood on the ground when the clock stopped.
 			self resume();
-			self savePlace();
+			self addGate();
 			break;
 		case "bots":
 			self openPopupMenu("fs_bots");
@@ -957,9 +964,7 @@ race(route)
 toStart(start)
 {
 	self freestyle\_fs_fly::stop();
-	self setVelocity((0, 0, 0));
-	self setOrigin(start.origin);
-	self setPlayerAngles((start.pitch, start.yaw, 0));
+	self freestyle\_fs_main::place(start.origin, (start.pitch, start.yaw, 0), (0, 0, 0), self getStance());
 	self.fs.previous = undefined;
 	self unpause();
 	self freestyle\_fs_class::refill();
@@ -1000,7 +1005,13 @@ hereAsMark()
 	mark = spawnStruct();
 	mark.origin = self.origin;
 	mark.angles = self getPlayerAngles();
-	mark.velocity = self getVelocity();
+
+	// On the ground they go on from a stand, as the speed alone would only make
+	// them slide.
+	mark.velocity = (0, 0, 0);
+	if(!self isOnGround())
+		mark.velocity = self getVelocity();
+	mark.stance = self getStance();
 	mark.frames = f.frames.size;
 	mark.moves = f.moves;
 	mark.fastest = self.fsRules.fastest;
@@ -1049,10 +1060,9 @@ goOnFrom(mark)
 	self freestyle\_fs_rules::ask();
 
 	f.landing = undefined;
+	f.gateLanding = undefined;
 	f.previous = undefined;
-	self setOrigin(mark.origin);
-	self setPlayerAngles(mark.angles);
-	self setVelocity(mark.velocity);
+	self freestyle\_fs_main::place(mark.origin, mark.angles, mark.velocity, mark.stance);
 	self freestyle\_fs_class::setGrenades(mark.grenades);
 	self freestyle\_fs_flow::startOver();
 	self showState();
@@ -1256,7 +1266,10 @@ savePlace()
 	switch(self.fs.state)
 	{
 		case "record":
-			self addGate();
+			if(self isOnGround())
+				self addGate();
+			else
+				self iPrintln("Stand on the ^1ground^7 to set a checkpoint");
 			return;
 		case "armed":
 			self iPrintln("Move first, the recording hasn't started yet");
@@ -1567,6 +1580,7 @@ waitForStart(before)
 	f.mark = undefined;
 	f.respawns = 0;
 	f.landing = undefined;
+	f.gateLanding = undefined;
 	self addFrame();
 
 	if(f.state == "armed")
@@ -1581,23 +1595,121 @@ waitForStart(before)
 	self showState();
 }
 
+// Like the finish, a checkpoint counts when the player stays up there, with the
+// time of the touch.
 checkGate(before)
 {
 	f = self.fs;
+	if(isDefined(f.gateLanding))
+	{
+		self checkGateLanding();
+		return;
+	}
+
 	i = f.next;
-	if(i >= f.route.gates.size || distanceToWay(before, self.origin, f.route.gates[i]) > level.fsGateRadius)
+	if(i >= f.route.gates.size)
+		return;
+	gate = f.route.gates[i];
+	if(distanceToWay(before, self.origin, gate) > level.fsGateRadius)
 		return;
 
-	enter = enterFraction(before, self.origin, f.route.gates[i], level.fsGateRadius);
-	f.splits[i] = getTime() - f.startTime - 50 + int(50 * enter);
+	enter = enterFraction(before, self.origin, gate, level.fsGateRadius);
+	split = getTime() - f.startTime - 50 + int(50 * enter);
+
+	// Older routes can have them in the air.
+	if(!overGround(gate))
+	{
+		self passGate(split, self hereAsMark());
+		return;
+	}
+
+	// Already falling past it.
+	if(self.origin[2] < gate[2] - level.fsFinishHeight)
+		return;
+
+	f.gateLanding = spawnStruct();
+	f.gateLanding.ms = split;
+	f.gateLanding.time = getTime();
+	self checkGateLanding();
+}
+
+checkGateLanding()
+{
+	f = self.fs;
+	landing = f.gateLanding;
+	switch(self landed(landing, f.route.gates[f.next]))
+	{
+		case "fell":
+			f.gateLanding = undefined;
+			self iPrintln("You ^1fell off^7 the checkpoint");
+			return;
+		case "gone":
+			f.gateLanding = undefined;
+			return;
+		case "stood":
+			f.gateLanding = undefined;
+			self passGate(landing.ms, landing.mark);
+			return;
+	}
+
+	// Where they go on from after a respawn is where they landed.
+	if(!isDefined(landing.stood))
+		landing.mark = undefined;
+	else if(!isDefined(landing.mark))
+		landing.mark = self hereAsMark();
+}
+
+passGate(split, mark)
+{
+	f = self.fs;
+	i = f.next;
+	f.splits[i] = split;
 	f.next++;
-	f.mark = self hereAsMark();
+	f.mark = mark;
 	if(i == 0)
 		self iPrintln("[{+actionslot 2}] takes you back to the last ^2checkpoint");
 	if(isDefined(f.route.splits[i]))
-		self showSplit(f.splits[i] - f.route.splits[i]);
+		self showSplit(split - f.route.splits[i]);
 	self showGates();
 	self playLocalSound("mouse_click");
+}
+
+overGround(place)
+{
+	from = place + (0, 0, 8);
+	ground = playerPhysicsTrace(from, place - (0, 0, level.fsFinishHeight));
+	return ground[2] > place[2] - level.fsFinishHeight + 1;
+}
+
+// Whether a player who touched a place stays up there: "stood" if so, "fell" if
+// not, "gone" when another touch has to come first, and "wait" until it's clear.
+landed(landing, place)
+{
+	above = self.origin[2] - place[2];
+	if(above < 0 - level.fsFinishHeight)
+		return "fell";
+
+	onGround = self isOnGround();
+	if(onGround && above <= level.fsFinishHeight)
+	{
+		if(!isDefined(landing.stood))
+			landing.stood = getTime();
+	}
+	else if(!onGround && self getVelocity()[2] <= 0)
+	{
+		// Over the edge, or not there yet.
+		landing.stood = undefined;
+	}
+
+	if(!isDefined(landing.stood))
+	{
+		if(getTime() - landing.time > level.fsFinishLand)
+			return "gone";
+		return "wait";
+	}
+	if(getTime() - landing.stood < level.fsFinishStay)
+		return "wait";
+	return "stood";
 }
 
 checkFinish(before)
@@ -1640,36 +1752,18 @@ checkLanding()
 {
 	f = self.fs;
 	landing = f.landing;
-	above = self.origin[2] - f.route.finish[2];
-
-	if(above < 0 - level.fsFinishHeight)
+	switch(self landed(landing, f.route.finish))
 	{
-		f.landing = undefined;
-		self iPrintlnBold("You ^1fell off^7 the finish");
-		return;
-	}
-
-	onGround = self isOnGround();
-	if(onGround && above <= level.fsFinishHeight)
-	{
-		if(!isDefined(landing.stood))
-			landing.stood = getTime();
-	}
-	else if(!onGround && self getVelocity()[2] <= 0)
-	{
-		// Over the edge, or not there yet.
-		landing.stood = undefined;
-	}
-
-	if(!isDefined(landing.stood))
-	{
-		// Another touch can still count.
-		if(getTime() - landing.time > level.fsFinishLand)
+		case "fell":
 			f.landing = undefined;
-		return;
+			self iPrintlnBold("You ^1fell off^7 the finish");
+			return;
+		case "gone":
+			f.landing = undefined;
+			return;
+		case "wait":
+			return;
 	}
-	if(getTime() - landing.stood < level.fsFinishStay)
-		return;
 
 	// The ghost stops where they touched it.
 	frames = [];

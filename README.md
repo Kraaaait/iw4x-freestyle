@@ -7,7 +7,7 @@ A movement mod for Modern Warfare 2 on [IW4x](https://github.com/iw4x/iw4x-clien
 - **Routes.** Record any path as a route, with optional checkpoints. Everyone on the server can race it. Each route keeps its ten best times.
 - **Ghost and path line.** The best run plays along with you, and a green line shows the original recording.
 - **Route map.** All routes on a map of the level, in three lists: Official, Server and Mine. Hover a number to watch a flyover of the route, click it to race.
-- **Author times.** Every route keeps the time of its first recording as a time to beat. A finish counts when you stay up on it.
+- **Author times.** Every route keeps the time of its first recording as a time to beat. Checkpoints and finishes count when you land and stay up on them.
 - **Flow score.** Strafes, bounces, RPG jumps, shotgun jumps and knife lunges add points. Linking different moves raises the multiplier.
 - **Classes.** Pick any class of the game, your own ones too. A route keeps the whole class of its author, and everyone who races it gets that class.
 - **Fair runs.** A time only counts if your `com_maxfps` never was above that of the author, and a route without a bounce can't be done with one. Other runs go on as usual, without being saved.
@@ -34,9 +34,9 @@ You need the 64-bit version of IW4x.
 
 The keys in brackets are the game's defaults, and you can change them under Options > Freestyle. With a grenade launcher or a shotgun under your weapon, action slot 3 switches to that instead, but the menu can save the place too.
 
-To finish a recording, open the menu on the ground. The clock stops, and you can save the route, start over, discard the recording or close the menu to go on.
+You can only set checkpoints while you stand on the ground. To finish a recording, open the menu on the ground too. The clock stops, and you can save the route, start over, discard the recording or close the menu to go on.
 
-Going back to a checkpoint gives you the direction and speed you had there. The clock keeps running, and each time is saved with its number of respawns. The line and the ghost only show the sections that worked.
+Going back to a checkpoint puts you there standing still, looking the way you did, like a fresh spawn. The clock keeps running, and each time is saved with its number of respawns. The line and the ghost only show the sections that worked.
 
 Under Options > Freestyle, or with 5 in the menu, you can also:
 
@@ -56,6 +56,8 @@ On the route map, 1, 2 and 3 switch lists and 0 deletes a route (you can delete 
 | `fs_shotgun` | `spas12` | Shotgun for routes and bots with shotgun jumps |
 | `fs_bounces` | `1` | Turns bounces on (`bg_bounces`); `0` leaves them alone |
 | `fs_rocketjump` | `1` | Turns rocket jumps on (`bg_rocketJump`); `0` leaves them alone |
+| `fs_collision` | `0` | Players go through each other (`bg_playerCollision`, `bg_playerEjection`); `1` leaves that alone |
+| `fs_respawn` | `1` | Going back is a fresh spawn, without the slowdown of the last jump or fall; `0` only moves the player |
 | `fs_record` | `2` | Who can record routes: `0` nobody, `1` the host, `2` everyone |
 | `fs_bots_max` | `10` | How many bots a map can have |
 

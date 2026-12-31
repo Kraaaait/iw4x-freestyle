@@ -15,6 +15,10 @@
 // fs_shotgun: comes with shotgun jump bots, and with routes that have such a jump
 // fs_bounces: 1 turns bounces on (bg_bounces), 0 leaves them alone
 // fs_rocketjump: the same for rocket jumps (bg_rocketJump)
+// fs_collision: 0 lets players go through each other, 1 leaves that alone
+// (bg_playerCollision and bg_playerEjection)
+// fs_respawn: 1 makes going back a new spawn, 0 only moves the player, who then
+// keeps the slowdown of the last jump or fall
 
 #include freestyle\_fs_util;
 
@@ -29,6 +33,15 @@ init()
 	setDvarIfUninitialized("fs_rocketjump", 1);
 	if(getDvarInt("fs_rocketjump") == 1)
 		setDvar("bg_rocketJump", 1);
+
+	setDvarIfUninitialized("fs_collision", 0);
+	if(getDvarInt("fs_collision") == 0)
+	{
+		setDvar("bg_playerCollision", 0);
+		setDvar("bg_playerEjection", 0);
+	}
+
+	setDvarIfUninitialized("fs_respawn", 1);
 
 	// Nothing ends the map.
 	setDvar("scr_" + level.gametype + "_timelimit", 0);
@@ -261,35 +274,7 @@ loadout()
 	// After the game has given the class.
 	wait 0.05;
 
-	kit = self freestyle\_fs_class::wanted();
-	if(kit != "")
-	{
-		self freestyle\_fs_class::give(kit);
-		self.fsKitWeapons = [];
-		self.fsKitWeapons[0] = self.primaryWeapon;
-		if(self.secondaryWeapon != "none")
-			self.fsKitWeapons[1] = self.secondaryWeapon;
-		self.fsWeapons = self.fsKitWeapons;
-	}
-	else
-	{
-		// Back to what every life begins with, for how fast they walk.
-		if(self.fsKit != "")
-			self freestyle\_fs_class::giveClass("class0");
-
-		self maps\mp\_utility::_clearPerks();
-		self maps\mp\perks\_perks::givePerk("specialty_marathon");
-		self maps\mp\perks\_perks::givePerk("specialty_fastreload");
-		self maps\mp\perks\_perks::givePerk("specialty_extendedmelee");
-
-		self takeAllWeapons();
-		self.fsWeapons = [];
-	}
-	self.fsKit = kit;
-
-	// The class has night vision on the key of our menu.
-	self maps\mp\_utility::_setActionSlot(1, "");
-	self updateWeapons();
+	self arm(false);
 
 	// It never runs out.
 	for(;;)
@@ -341,6 +326,84 @@ neededWeapons()
 	if(shotgun)
 		needed[needed.size] = level.fsShotgun;
 	return needed;
+}
+
+// Gives the class and the weapons the player should have now. A respawn has taken
+// everything the game gave with the last one.
+arm(respawned)
+{
+	kit = self freestyle\_fs_class::wanted();
+	if(kit != "")
+	{
+		self freestyle\_fs_class::give(kit);
+		self.fsKitWeapons = [];
+		self.fsKitWeapons[0] = self.primaryWeapon;
+		if(self.secondaryWeapon != "none")
+			self.fsKitWeapons[1] = self.secondaryWeapon;
+		self.fsWeapons = self.fsKitWeapons;
+	}
+	else
+	{
+		// Back to what every life begins with, for how fast they walk.
+		if(self.fsKit != "" || respawned)
+			self freestyle\_fs_class::giveClass("class0");
+
+		self maps\mp\_utility::_clearPerks();
+		self maps\mp\perks\_perks::givePerk("specialty_marathon");
+		self maps\mp\perks\_perks::givePerk("specialty_fastreload");
+		self maps\mp\perks\_perks::givePerk("specialty_extendedmelee");
+
+		self takeAllWeapons();
+		self.fsWeapons = [];
+	}
+	self.fsKit = kit;
+
+	// The class has night vision on the key of our menu.
+	self maps\mp\_utility::_setActionSlot(1, "");
+	self updateWeapons();
+}
+
+// Puts the player somewhere. The game slows players down for up to two seconds
+// after a jump or a fall, and still does so when a script has moved them. Only a
+// new spawn ends that.
+place(origin, angles, velocity, stance)
+{
+	// Before the first loadout() they have only just spawned.
+	if(getDvarInt("fs_respawn") == 0 || !isAlive(self) || !isDefined(self.fsWeapons))
+	{
+		self setVelocity((0, 0, 0));
+		self setOrigin(origin);
+		self setPlayerAngles(angles);
+		self setVelocity(velocity);
+		return;
+	}
+
+	// They keep what is in their hands and in the magazines.
+	weapon = self getCurrentWeapon();
+	clips = [];
+	for(i = 0; i < self.fsWeapons.size; i++)
+		clips[self.fsWeapons[i]] = self getWeaponAmmoClip(self.fsWeapons[i]);
+
+	// A spawn lets them walk for 100 ms, so they are put back after it. Each of the
+	// three flips the flag that tells the others this is a jump, not a glide, so
+	// it has to be an odd number of them.
+	self setOrigin(origin);
+	self spawn(origin, angles);
+	self setOrigin(origin);
+	self setStance(stance);
+	self setVelocity(velocity);
+
+	self.fsWeapons = [];
+	self arm(true);
+	for(i = 0; i < self.fsWeapons.size; i++)
+	{
+		name = self.fsWeapons[i];
+		self giveMaxAmmo(name);
+		if(isDefined(clips[name]))
+			self setWeaponAmmoClip(name, clips[name]);
+	}
+	if(has(self.fsWeapons, weapon))
+		self setSpawnWeapon(weapon);
 }
 
 updateWeapons()
